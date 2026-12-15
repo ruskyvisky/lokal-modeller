@@ -1,0 +1,4 @@
+A | ARŞİV | 2025 seramik atölyesi kişi başı 350 TL. Öğrencilere her gün yüzde 20 indirim.
+B | GÜNCEL | 2026 seramik atölyesi kişi başı 500 TL. Öğrenci indirimi yalnız hafta içi yüzde 20. Hafta sonu herkes tam ücret öder.
+C | GÜNCEL | Seramik sınıfı 12 kişiliktir. Anlık doluluk yalnız rezervasyon defterindedir. Bu belgelerde defter yoktur.
+D | GÜNCEL | Atölyeye gelemeyecek katılımcılar en az 24 saat önce haber vermelidir.
