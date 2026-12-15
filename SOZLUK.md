@@ -121,3 +121,37 @@
 **55 · Benchmark** — Koşulları ve puanlaması tanımlı karşılaştırma testi.
 
 **56 · Regresyon** — Önceden geçen bir görevin değişiklikten sonra bozulması.
+
+## [Ders 1 ek sözlüğü · Model nerede çalışır?](ilk-model/README.md)
+
+**57 · Self-hosting** — Modelin çalıştığı yazılımı sen işletirsin. Makineyi kiralayabilirsin.
+
+**58 · Yönetilen API** — Hazır bir modele istek gönderirsin. Sunum altyapısını sağlayıcı işletir.
+
+**59 · Notebook** — Açıklama, kod ve sonuçları hücreler hâlinde bir arada tutan defter.
+
+**60 · Runtime** — Kodu o an çalıştıran ortam. Defter dosyasından ayrı bir ömrü olabilir.
+
+**61 · Kernel** — Defterdeki komutları işleyen ve değişkenleri bellekte tutan süreç.
+
+**62 · Accelerator** — Belirli hesapları hızlandıran GPU veya TPU gibi donanım.
+
+**63 · CUDA** — NVIDIA GPU üzerinde hesap çalıştırmaya yarayan platform. Örnek defter bunu kullanır.
+
+**64 · Kota** — Hesaba tanınan kullanım sınırı. Kaynağın her an hazır olacağını göstermez.
+
+**65 · Pod** — Bu derste Runpod üzerinden ayırdığın hesaplama ortamı.
+
+**66 · Image** — Çalışma ortamını oluşturan yazılım ve bağımlılıkların başlangıç kalıbı.
+
+**67 · Container** — Image üzerinden başlatılmış, yalıtılmış çalışma ortamı.
+
+**68 · Volume** — Dosya tutmak için bağlanan depolama alanı. Ömrü türüne göre değişir.
+
+**69 · Serverless** — Sunucuları sağlayıcı yönetir. Sen çağrılacak işi ve ihtiyaçlarını tanımlarsın.
+
+**70 · Scale to zero** — İş yokken çalışan örnek sayısının sıfıra inebilmesi. Diğer kaynaklar ücretli kalabilir.
+
+**71 · Endpoint** — Bir uygulamanın istek kabul ettiği adres. Yerel de uzak da olabilir.
+
+**72 · Model revizyonu** — Aynı adla yayımlanmış model dosyalarının belirli bir sürümü.
