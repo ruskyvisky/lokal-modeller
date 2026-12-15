@@ -1,6 +1,6 @@
 # İlk modelimi nerede çalıştırayım?
 
-Ders 1 • [Yerel başlangıç](../01.md) · [Sözlük](../SOZLUK.md) · [Ölçüm fişi](kayit.csv)
+Bölüm 2, 4, 5 ve 8 • [Yerel başlangıç](../01.md) · [Sözlük](../SOZLUK.md) · [Ölçüm fişi](kayit.csv)
 
 **Tek yol seç.** PC'de ağ kapalıyken denemek için Ollama, kurulumsuz bir ders için Colab, Kaggle'daki veriyle denemek için Kaggle, ortamı kendin seçmek için Runpod Pod, aralıklı çalışan Python işini uzaktan çağırmak için Modal Functions. Bunlar seçili ürünlerin kullanım örnekleri. Aynı sağlayıcı başka yöntemler sunabilir.
 
@@ -8,7 +8,7 @@ Hazırlık sürümü. Canlı GPU doğrulaması yapılmadı. Yalnız kurgusal mes
 
 ## Bilgisayarında
 
-[İlk ders](../01.md) adımlarını izle. Terminal yolunda indirme için `ollama pull qwen2.5:1.5b`, ağ kapalıyken sohbet için `ollama run qwen2.5:1.5b`. Sohbet açıkken ikinci terminalde `ollama ps`, ardından `ollama show qwen2.5:1.5b`. Bitince `/bye`, modeli bellekten indirmek için `ollama stop qwen2.5:1.5b`. Diskteki kopya kalır. Özel GPU olmadan CPU yolunu deneyebilirsin. [İşlemci desteği](https://docs.ollama.com/gpu).
+[İlk uygulama](../01.md) adımlarını izle. Terminal yolunda indirme için `ollama pull qwen2.5:1.5b`, ağ kapalıyken sohbet için `ollama run qwen2.5:1.5b`. Sohbet açıkken ikinci terminalde `ollama ps`, ardından `ollama show qwen2.5:1.5b`. Bitince `/bye`, modeli bellekten indirmek için `ollama stop qwen2.5:1.5b`. Diskteki kopya kalır. Özel GPU olmadan CPU yolunu deneyebilirsin. [İşlemci desteği](https://docs.ollama.com/gpu).
 
 ## Tek defter, üç farklı makine
 
@@ -53,4 +53,4 @@ Mac/Linux'ta ilk komutta python3.11, diğerlerinde .venv/bin/python kullan. Kiml
 - Aynı Türkçe istekte iki sayı korundu mu, eksik tarife ve doluluk fark edildi mi? Model yanıtını kendi gözünle kontrol et.
 - Ollama etiketi ile [Transformers sürümü](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) aynı aile ve boyutta. Hassasiyet, şablon, sistem mesajı, üretim ayarları ve motor değişebilir. Bu beş yolu tek donanım hız sıralamasına dönüştürme.
 - GPU görünmüyorsa önce oturum türüne, paket bulunmuyorsa bağlantı ve çalışma ortamına, bellek hatasında çalışan diğer işlere bak. Ücretli oturumu açık bırakıp hata araştırma. Sorunu kaydet, kaynağı kapat, sonra incele.
-- [Kayıt fişine](kayit.csv) sürelerin birimini yaz. Faturası oluşmamış maliyeti bilinmiyor diye işaretle. Ücretlerin görünmesi gecikebilir. İkinci derse geçmeden önce [model seçimine](../02.md) bak.
+- [Kayıt fişine](kayit.csv) sürelerin birimini yaz. Faturası oluşmamış maliyeti bilinmiyor diye işaretle. Ücretlerin görünmesi gecikebilir. İki modeli karşılaştırmak için [model seçimine](../02.md) bak.

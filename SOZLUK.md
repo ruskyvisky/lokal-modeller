@@ -1,6 +1,8 @@
 # Lokal model sözlüğü
 
-## [Ders 1](01.md)
+[Kurulumsuz giriş ve ilk beş terim](BASLA.md) · Gruplar videolara değil, uygulama dosyalarına göre sıralı.
+
+## [Uygulama 1](01.md)
 
 **01 · Lokal model** — Yanıtı kendi cihazında üreten model. İndirme için ağ gerekebilir.
 
@@ -22,7 +24,7 @@
 
 **10 · Context** — Bir yanıt için modele sunulan içerik. Önceki mesajlar da yer kaplar.
 
-## [Ders 2](02.md)
+## [Uygulama 2](02.md)
 
 **11 · Parametre / B** — Öğrenilen değerlerden biri. 3B yaklaşık üç milyar parametre demek.
 
@@ -64,7 +66,7 @@
 
 **30 · Etiket / tag** — Modelin seçilen varyantını belirtir. Aynı etiket güncellenebileceği için ID de kaydet.
 
-## [Ders 3](03.md)
+## [Uygulama 3](03.md)
 
 **31 · Halüsinasyon** — Örneğin defteri görmeden boş yer olduğunu söylemek gibi dayanaksız üretim.
 
@@ -90,7 +92,7 @@
 
 **42 · Atıf** — Bir iddianın dayandığı satıra işaret. Satırı açıp doğrula.
 
-## [Ders 4](04.md)
+## [Uygulama 4](04.md)
 
 **43 · API** — Programların konuşma kuralları. Örnekte sohbet isteği gönderiyoruz.
 
@@ -108,7 +110,7 @@
 
 **50 · Ajan** — Hedef için sonraki adımı seçip sonuçlara göre devam edebilen sistem.
 
-## [Ders 5](05.md)
+## [Uygulama 5](05.md)
 
 **51 · TTFT** — İlk tokena kadar geçen süre. Örnekte kullanıcıya görünen ilk metin parçasını ölçüyoruz.
 
@@ -122,7 +124,7 @@
 
 **56 · Regresyon** — Önceden geçen bir görevin değişiklikten sonra bozulması.
 
-## [Ders 1 ek sözlüğü · Model nerede çalışır?](ilk-model/README.md)
+## [Uygulama 1 ek sözlüğü · Model nerede çalışır?](ilk-model/README.md)
 
 **57 · Self-hosting** — Modelin çalıştığı yazılımı sen işletirsin. Makineyi kiralayabilirsin.
 
