@@ -1,43 +1,17 @@
-# İlk ders • Mesaj nereye gidiyor?
+# Ders 1 · Lokal modeller
 
-Bu ders için program, üyelik veya kredi kartı gerekmiyor. Önce bu kurgusal mesajı oku.
+[İnteraktif ders sayfası](ders-01.html) · [Serinin sözlüğü](SOZLUK.md)
 
-> Cumartesi altı kişi seramik atölyesine gelmek istiyoruz. İkimiz öğrenciyiz. Ne kadar öderiz, yer var mı?
+HTML dosyasını indirip tarayıcıda aç. Sayfanın kendisi internet olmadan çalışır. Kaynak bağlantıları için internet gerekir. GitHub'da kod görünüyorsa dosyanın sağ üstündeki indirme düğmesini kullan.
 
-Kırık Kulp atölyesi tamamen hayalî. **Aşağıdaki üç soruyu yanıtlamadan cevap anahtarını açma.**
+**Sözlük** üzerinden bu dersteki 50 kavramı ara. Seçtiğin terimin tanımı ve örneği birlikte açılır. **Metin** düğmesi o ekrandaki anlatımı gösterir. Ana sözlükteki 72 terim ayrı bir dizindir. Ders numaraları bu sayfanın sırasını izler.
 
-1. Mesajdan neleri biliyorsun? Fiyat ve yer sözü verebilmek için nereye bakarsın?
-2. Model dizüstünde çalışıyor. Program bütün mesajı uzaktaki takvim servisine gönderip gelen sonucu cihazda özetliyor. Model nerede çalıştı? Müşterinin yazısı bilgisayardan çıktı mı?
-3. Sadece boş koltuk sayısını öğrenmek için takvime daha az bilgi gönderebilir misin?
+## Üç kısa deneme
 
-<details>
-<summary>Cevapları karşılaştır</summary>
+1. [Bağlam penceresi](ders-01.html#16) için giriş miktarını değiştir. 8.192 tokenlık pencerede yanıt için ne kadar yer kaldı?
+2. [Kuantizasyon](ders-01.html#19) ekranında 7B seç. 8 bitten 4 bite geçince hangi değer sabit kalıyor? Ham ağırlık hesabına başka ne eklemek gerekir?
+3. [Qwen3 tablosunda](ders-01.html#49) 4B ve 8B sütunlarını karşılaştır. İki test aynı modeli mi öne çıkarıyor? Senin işin için hangi hatayı ayrıca kontrol etmek gerekir?
 
-Altı kişi gelecek, ikisi öğrenci. Tam tarih, seans, tarife, indirimin hangi gün geçerli olduğu ve anlık boş yer bilgisi gerekiyor. Örnekte model cihazda, takvim dışarıda. Program tüm metni gönderdiği için müşteri mesajı cihazdan çıktı. Servis uygunsa yalnız ilgili tarih ve seans için boş koltuk sayısı sorulabilir. Kişi sayısıyla kıyaslamayı cihazda yapabilirsin. Yer sorgusu rezervasyon oluşturmaz.
+## Kısayollar
 
-</details>
-
-## Kendi sınavını yaz
-
-Aşağıdaki metni özel notlarına kopyala. Hayalî kişi ve bilgiler kullan. GitHub'a veya yorumlara gerçek veri koyma.
-
-```text
-Örnek mesajım:
-Mesajdan kesin bildiklerim:
-Dışarıdan öğrenmem gerekenler:
-Cihazdan çıkmasını istemediğim bilgi:
-İyi bir cevabın koruması gereken ayrıntı:
-Bu cevabı kullanmama engel olacak hata:
-```
-
-Bu notu son derse kadar sakla. İlk denemeyi ikinci bölümde yapacağız.
-
-## İlk gün için beş kavram
-
-- **Model** Elindeki girdiden bir çıktı hesaplayan sistem. Uygulama o modele hangi bilgileri vereceğini belirleyebilir.
-- **Ağırlık** Eğitimin sonunda öğrenilmiş sayısal değer.
-- **Inference** Hazır modeli yeni bir girdide çalıştırma.
-- **Token** Modelin metni işlerken kullandığı birim.
-- **Context** Modelin o anda önünde bulunan bilgiler.
-
-[72 terimlik sözlük](SOZLUK.md) · [Serinin tamamı](README.md)
+Sağ ve sol oklar ekranı, yukarı ve aşağı oklar kavramı değiştirir. S sözlüğü, İ içindekileri, M o ekrandaki metni açar. Esc ile kapat. F tam ekranı, K sade kayıt görünümünü açıp kapatır. T kapakta karşılaştırma tablosunu gösterir. Başlangıca dönmek için Home tuşuna bas.

@@ -1,6 +1,6 @@
 # Lokal model sözlüğü
 
-[Kurulumsuz giriş ve ilk beş terim](BASLA.md) · Gruplar videolara değil, uygulama dosyalarına göre sıralı.
+[Ders 1 için 50 kavram](ders-01.html) · [Kullanım](BASLA.md) · Gruplar videolara değil, uygulama dosyalarına göre sıralı.
 
 ## [Uygulama 1](01.md)
 

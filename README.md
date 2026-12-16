@@ -1,12 +1,14 @@
 # Lokal Modeller • Ruskyvisky
 
-**[1. bölümden başla • Mesaj nereye gidiyor?](BASLA.md)** İlk ders için kurulum gerekmiyor. Bir müşterinin mesajını takip ederek model, uygulama ve bilgisayarın farkını öğreneceksin.
+**[Ders 1 · Lokal modeller](ders-01.html)** · [Ders notu](BASLA.md)
+
+HTML dosyasını indirip tarayıcıda aç. Tek dosya çevrimdışı çalışır. Ok tuşlarıyla konu veya kavram değiştir. Sözlükte 50 kavramı adıyla arayabilirsin. Aşağıdaki 72 maddelik seri sözlüğünde uygulama derslerinden terimler de var.
 
 **Hazırlık sürümü.** Aşağıdaki sıra önerilen ders akışıdır. Dosyalar konu bazlıdır, dosya numaraları önceki beş uygulamanın sırasını gösterir. Canlı model ve donanım denemeleri henüz doğrulanmadı. Veriler kurgusal.
 
 | Bölüm | Konu | İlgili materyal |
 |---|---|---|
-| 1 | Lokal modeller, gelecek ve temel kavramlar | [Kurulumsuz alıştırma](BASLA.md) |
+| 1 | Lokal modeller, gelecek ve temel kavramlar | [Etkileşimli ders](ders-01.html) · [Kullanım](BASLA.md) |
 | 2 | Kendi cihazında ilk yanıt | [Ollama](01.md) |
 | 3 | Model ve bellek seçimi | [İki aday](02.md) |
 | 4 | Colab ve Kaggle | [Ortak defter](ilk-model/ilk-model.ipynb) |
