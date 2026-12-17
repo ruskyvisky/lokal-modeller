@@ -1,10 +1,10 @@
 # Ders 1 · Lokal modeller
 
-[İnteraktif ders sayfası](ders-01.html) · [Serinin sözlüğü](SOZLUK.md)
+**[Canlı web sitesi](https://ruskyvisky.github.io/lokal-modeller/)** · **[VRAM Hesaplayıcı](https://ruskyvisky.github.io/lokal-modeller/#hesaplayici)** · **[Canlı Sözlük](https://ruskyvisky.github.io/lokal-modeller/#sozluk)** · [Çevrimdışı tek dosya](ders-01.html) · [Serinin sözlüğü (Markdown)](SOZLUK.md)
 
-HTML dosyasını indirip tarayıcıda aç. Sayfanın kendisi internet olmadan çalışır. Kaynak bağlantıları için internet gerekir. GitHub'da kod görünüyorsa dosyanın sağ üstündeki indirme düğmesini kullan.
+Canlı site tarayıcıda doğrudan açılır. Çevrimdışı kullanmak istersen `ders-01.html` dosyasını indirip açabilirsin (kaynak bağlantıları için internet gerekir).
 
-**Sözlük** üzerinden bu dersteki 50 kavramı ara. Seçtiğin terimin tanımı ve örneği birlikte açılır. **Metin** düğmesi o ekrandaki anlatımı gösterir. Ana sözlükteki 72 terim ayrı bir dizindir. Ders numaraları bu sayfanın sırasını izler.
+**Hesaplayıcı (`H`)** üzerinden kendi ekran kartının VRAM'ine göre model ağırlığı, KV cache ve token bütçesi hesabı yapabilirsin. **Sözlük (`S`)** üzerinden hem Ders 1'deki 50 kavramı (tıklayınca ilgili ekrana gider) hem de serinin 72 kavramını ara. **Metin (`M`)** düğmesi o ekrandaki anlatımı gösterir.
 
 ## Üç kısa deneme
 

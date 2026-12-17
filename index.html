@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lokal Modeller · Ders 01, Sözlük &amp; VRAM Hesaplayıcı · Ruskyvisky</title>
+<meta name="description" content="Sıfırdan lokal yapay zekâ modelleri: 50 kavramlık etkileşimli Ders 1, 72 maddelik seri sözlüğü ve canlı VRAM / model boyutu / token bütçesi hesaplayıcısı.">
+<meta property="og:title" content="Lokal Modeller · Ders 01, Sözlük &amp; VRAM Hesaplayıcı · Ruskyvisky">
+<meta property="og:description" content="Model seçiminden ilk teste kadar 50 kavram, canlı sözlük ve kendi ekran kartına göre VRAM hesaplayıcı.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23d4b66c' stroke-width='3'%3E%3Cpath d='M4 12 20 4l16 8-16 8z' fill='%23d4b66c'/%3E%3Cpath d='m4 20 16 8 16-8M4 28l16 8 16-8'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--ink:#fbf6ea;--paper:#171613;--surface:#24231f;--line:#ffffff25;--dim:#bfb9ab;--gold:#d4b66c;--light:#e3cb96;--teal:#71c7bc;--mono:"Cascadia Mono",Consolas,monospace;--book:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(15px,1.3vw,32px)/1.44 "Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}button:disabled{opacity:.28;cursor:default}a{color:inherit;text-underline-offset:.22em}button:not(:disabled):hover,a:hover{color:var(--light)}:focus-visible{outline:2px solid var(--gold);outline-offset:4px}button,a,input{touch-action:manipulation}
+#app{position:relative;isolation:isolate;max-width:2500px;padding:0 4vw;min-height:100svh;margin:auto;display:flex;flex-direction:column}
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-3;background:radial-gradient(ellipse at 76% 46%,#d4b66c0b,transparent 67%)}
+header,footer,.flex,.btn,.brand,.tools,.between,.chips,.num,.flow,.seg,.figureTitle,.kicker,.stat,.trackLabel{display:flex;gap:.7em;align-items:center}
+header,footer,.between,.figureTitle,.trackLabel{justify-content:space-between}
+header{padding:.94em 0;border-bottom:1px solid var(--line);position:relative;z-index:2}.brand{font:bold 1.38em var(--book);letter-spacing:-.045em;gap:.4em}.brand svg{width:1.32em;height:1.32em;color:var(--gold)}
+.tag,.label,.kicker,.note,.num,.index,.micro,.legend,kbd{font:500 .76em/1.4 var(--mono);letter-spacing:.07em}
+.tag{border-left:1px solid #ffffff45;color:var(--gold);padding-left:1.4em;margin-left:.65em}
+.btn,.chips button,.seg button{display:flex;align-items:center;gap:.6em;padding:.58em .94em;border-radius:6px;border:1px solid #ffffff36;justify-content:center;background:#16161380;font-weight:550;font-size:.9em}
+.btn svg,.icon{width:1.21em;height:1.21em}.tools{gap:.6em}.square{padding:.56em}.plain{background:none;border-color:transparent}kbd{border:1px solid #ffffff3b;padding:.05em .4em;border-radius:4px;font-size:.83em;color:var(--dim)}
+.btn:not(:disabled):hover,.chips button:hover,.seg button:hover{border-color:var(--gold)}
+.btn.primary,.chips .sel,.seg .sel{background:var(--gold);color:#1b1916;border-color:var(--gold);font-weight:650}.btn.primary:hover,.seg .sel:hover,.chips .sel:hover{background:var(--light);color:#191815}
+main{flex:1;display:grid;align-items:center}
+article{display:grid;grid-template-columns: .96fr 1.04fr;align-items:center;gap:5.4%;padding:1.2em 0}article>*{min-width:0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--book);line-height:1.04;letter-spacing:-.045em;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(72px,9.55vw,239px);line-height:.88;margin:.18em 0 .24em;letter-spacing:-.065em}
+h1 em{font-weight:400;color:var(--gold);letter-spacing:-.07em}h1 i{color:var(--gold)}
+.kicker,.label,.micro{color:var(--gold);text-transform:uppercase;font-weight:600;letter-spacing:.11em}.kicker{gap:1.05em}.kicker:before{content:"";width:2.9em;height:2px;background:currentColor}
+.cover{grid-template-columns:1fr 1fr;gap:3%}.intro{max-width:25em;font-size:1.15em;line-height:1.46;color:#e7e2d8}.start{margin-top:1.6em;gap:.8em;flex-wrap:wrap}.start .btn{padding:.84em 1.18em;font-size:.98em}.start .primary svg{margin-left:.6em}
+.heroArt{position:absolute;z-index:-1;right:0;top:0;width:84%;height:100%;background-size:cover;background-position:57% 50%;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,#0002 18%,#000 48%);overflow:hidden}
+.heroArt:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#171613 0%,#171613d9 18%,#17161320 52%,transparent 80%),linear-gradient(0deg,#171613 0%,#171613ea 11%,transparent 32%,transparent 74%,#17161399 90%,#171613e6 100%)}
+#app:has(.tableOpen) .heroArt{filter:brightness(.42)}
+h2{font-size:clamp(37px,4.02vw,94px);margin:.34em 0 .5em}
+.term{border-top:1px solid var(--line)}.term:last-child{border-bottom:1px solid var(--line)}
+.term button{width:100%;display:flex;align-items:center;gap:.8em;font-weight:550;padding:.48em .2em;font-size:1.12em}.term .index{font-size:.7em;color:#a29e95}.term button span:last-child{margin-left:auto;font-weight:400}.on{border-color:var(--gold)}.on button,.on .index,.hot{color:var(--gold)}
+.def{padding:0 .1em .98em 2.85em}.def p+p{margin-top:.45em;color:var(--dim);font-size:.95em}
+.fig{border:1px solid #d4b66c44;padding:1.45em 1.55em 1.15em;background:linear-gradient(140deg,#2c2a23,#201f1c 70%);border-radius:12px;box-shadow:0 1em 4em #0002;position:relative;overflow:hidden}
+.fig:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#d4b66c21 .8px,transparent 1px);background-size:13px 13px;mask-image:linear-gradient(to left,#000,transparent 80%)}.fig>*{position:relative}
+.fig h3{font-size:2em;line-height:1.08;margin:.6em 0 .5em}.fig p{margin:.6em 0}.fig .label{font-size:.76em}
+.src{display:flex;flex-wrap:wrap;gap:1.3em;border-top:1px solid var(--line);padding-top:.76em;margin-top:1em;font-size:.8em;color:var(--dim)}
+.fine{font-size:.88em;color:var(--dim);margin:.72em 0 0}.big{font:400 3.4em/1 var(--book);color:var(--light);letter-spacing:-.045em;margin:.28em 0}
+.chips,.seg{gap:.42em;flex-wrap:wrap;margin:.84em 0}.seg button,.chips button{font-size:.91em;padding:.52em .82em}.chips button{font-family:var(--mono)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.7em;padding:.67em 0;border-top:1px solid var(--line)}.row strong{text-align:right;font-weight:600}
+input[type=range]{width:100%;cursor:pointer;accent-color:var(--gold);margin:.65em 0}.meter{display:flex;height:2.05em;gap:3px;margin:.9em 0}.meter i{flex:1;background:var(--gold);border-radius:3px}.meter .open{background:var(--teal)}
+.chipbox{font:1.08em/1.45 var(--mono);padding:1.1em;background:#151512;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}.chipbox b{color:var(--gold)}
+.tab{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;margin:1em 0}.tab td,.tab th{padding:.65em .35em;border-bottom:1px solid var(--line);text-align:right}.tab th{font-size:.84em;color:var(--dim)}.tab td{font-size:1.12em}.tab td:first-child,.tab th:first-child{text-align:left}.tab .winner{background:#d4b66c1e;color:var(--light);font-weight:700}.active td:first-child{color:var(--gold)}
+footer{padding:.8em 0 1em;gap:1.1em;border-top:1px solid var(--line)}.num{white-space:nowrap}.num b{color:var(--gold);font-size:1.6em}.num span,.note{color:var(--dim)}#rail{display:flex;flex:1;gap:.35em;min-width:0}
+#rail button{flex:1;min-width:0;aspect-ratio:1.5;position:relative;border:1px solid #ffffff25;border-radius:4px;background-color:#292823;background-size:cover;background-position:center;isolation:isolate}
+#rail button:not(.now):not(:hover){filter:saturate(.6);opacity:.72}#rail .now,#rail button:hover{outline:2px solid var(--gold);outline-offset:1px}#rail button:hover{z-index:4}#rail button:hover:before,#rail button:focus-visible:before{content:attr(data-name);position:absolute;bottom:calc(100% + .8em);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.35em .7em;border-radius:4px;font-size:.84em;white-space:nowrap;pointer-events:none}
+#rail button svg{display:block;width:100%;height:100%}#rail button:after{content:attr(data-num);position:absolute;font:.64em var(--mono);bottom:.18em;left:.2em;background:#161613de;color:#fff;padding:.06em .28em;border-radius:3px}
+.arrows button{font:1.22em/1 var(--mono);padding:.48em}.note{white-space:nowrap;cursor:pointer}
+dialog{background:#201f1b;color:inherit;border:1px solid #d4b66c55;padding:0;border-radius:10px;max-height:86svh;width:min(94vw,53em)}dialog::backdrop{background:#090904cf}
+.panel{padding:1.2em 1.6em 1em;position:sticky;top:0;background:#201f1b;border-bottom:1px solid var(--line);z-index:1}.panel h3{font-size:1.8em}.panel input{width:100%;background:#151512;border:1px solid var(--line);padding:.65em .85em;border-radius:5px;margin-top:1em}
+#results{padding:0 1.6em 1em}#results button{display:grid;grid-template-columns:2.5em minmax(8em,30%) 1fr;gap:.55em;align-items:baseline;width:100%;border-bottom:1px solid var(--line);padding:.8em 0}#results button:hover{background:#d4b66c10}#results small{font-size:.9em;color:var(--dim)}#results .chap{grid-template-columns:2.5em 1fr auto}.index{color:var(--gold)}.only{display:none}.clean .tools,.clean footer,.clean .tag,.clean .src,.clean .start{visibility:hidden}.clean,.clean *{cursor:none}.clean .only{position:absolute;display:block;right:0;opacity:0;cursor:pointer}.clean .only:hover{opacity:.8}
+.picture{margin:-1.45em -1.55em 1em;height:9em;background-size:cover;background-position:center 40%;display:flex;align-items:flex-end;padding:1em 1.5em;isolation:isolate}.picture:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#211f1c 0%,transparent 70%);z-index:-1}.picture .label{color:#fff4d8;text-shadow:0 1px 4px #000}
+.track{height:.66em;background:#ffffff15;border-radius:3px;overflow:hidden;margin:.48em 0 1em}.track i{display:block;background:var(--gold);height:100%;transition:width .25s}.track i.cold{background:var(--teal)}.trackLabel b{font:600 1em var(--mono);color:var(--light)}
+.draw{display:block;width:100%;height:auto;max-height:11em;margin:.8em 0}.tagline{font:1.03em var(--mono);display:flex;flex-wrap:wrap;gap:.3em;margin:1em 0}.tagline button{background:#171613;padding:.52em .45em;border:1px solid var(--line);border-radius:4px}.tagline button.chosen{color:var(--gold);border-color:var(--gold)}.explain{padding:.8em 1em;border-left:3px solid var(--gold);background:#d4b66c0d;margin:.6em 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.65em}.pair button{justify-content:flex-start}.flag{color:var(--teal);font:500 .87em var(--mono)}.amount{display:flex;gap:1em;justify-content:space-between;align-items:center;margin:.5em 0}.amount svg{width:36%;max-height:6em}.marked{color:var(--teal)}.flow{margin:1em 0;flex-wrap:wrap}.flow button{padding:.55em .72em;border-radius:6px;border:1px solid var(--line);background:#171613}.flow .chosen{color:var(--gold);border-color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){.def,.fig>div:not(.meter){animation:appear .18s ease-out}@keyframes appear{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}}
+@media(min-width:901px) and (min-aspect-ratio:17/9){#app{max-width:188svh}body{font-size:2.3svh}h1{font-size:16svh}h2{font-size:7svh}article{padding:.6em 0}}
+@media(max-width:1000px){.note,.tag,kbd{display:none}header{padding:.85em 0}.tools{gap:.35em}.tools .btn{padding:.48em}#app{padding:0 3.6vw}.heroArt{width:88%}.intro{font-size:1.04em}.start .btn{font-size:.9em}.brand{font-size:1.24em}article{gap:3.5%;padding:1.35em 0}#rail button:after{display:none}.fig{padding:1.1em}.picture{margin:-1.1em -1.1em .9em}.tagline{font-size:.92em}}
+@media(max-width:850px){article{grid-template-columns:1fr;gap:1.35em}h2{font-size:2.5em}.cover{grid-template-columns:1.1fr .9fr;gap:0}.tableOpen{grid-template-columns:1fr 1fr;gap:2em}#rail button{aspect-ratio:1}.fig h3{font-size:1.72em}.def{padding-left:0}.tools .txt{display:none}.start .btn{padding:.8em}.tableOpen h1{font-size:8vw}.heroArt{width:97%;background-position:42% center}.heroArt:after{background:linear-gradient(90deg,#171613 0%,#171613e8 26%,#17161333 70%),linear-gradient(0deg,#171613 0%,transparent 35%,transparent 70%,#171613 100%)}.tab td{font-size:1em}.panel,#results{padding-left:1em;padding-right:1em}#results button,#results .chap{grid-template-columns:2.3em 1fr}#results small{grid-column:2}}
+@media(max-width:620px){#app{padding:0 5vw}.tools .square{display:none}.tools .btn{font-size:.82em;padding:.4em}.tools{gap:0}.brand{font-size:1.08em}.cover{grid-template-columns:1fr;gap:1em;padding-top:0}.heroArt{position:relative;width:110%;margin:0 -5% -2em;aspect-ratio:1.7;grid-row:1;mask-image:none;background-position:center 53%}.heroArt:after{background:linear-gradient(0deg,#171613 0%,transparent 45%,transparent 90%,#171613 100%)}.cover h1{font-size:16vw;line-height:.96}.cover h1 br{display:none}.cover h1 em:before{content:" "}.cover h1{font-size:13vw}.intro{font-size:1.05em}.kicker{font-size:.68em}#rail{gap:2px}#rail button{height:24px;background:none!important;border:0;display:grid;align-items:center}#rail button svg{display:none}#rail button:after{content:"";display:block;position:static;height:5px;background:#625f51}#rail .now:after{background:var(--gold)}#rail .now{outline:0}#rail button:hover:before{display:none}.num{gap:.3em}.num span{display:none}footer{gap:.6em}.arrows{gap:.3em}.arrows button{font-size:1.1em}.start{margin-top:1.2em}.row{flex-wrap:wrap}.tagline{font-size:.85em}.chips button,.seg button{font-size:.84em}.big{font-size:2.9em}.amount svg{width:30%}.fig{padding:1em}.picture{margin:-1em -1em .8em}}
+.scores{width:100%;border-collapse:collapse;margin:.75em 0;font-variant-numeric:tabular-nums}.scores th,.scores td{text-align:right;padding:.46em;border-bottom:1px solid #ffffff24}.scores th:first-child{text-align:left}.scores button{font-weight:600;padding:0}.scores .focus,.scores .focus button,.scores button:hover{color:var(--gold);background-color:#d4b66c12}.scores .focus button{background:none}.scores th:not(:first-child){font-family:Consolas,monospace}@media(max-width:620px){.cover h1 br{display:block}.cover h1{font-size:16vw}.cover h1 em:before{content:none}}
+.sc1{background-image:url('assets/sc1.jpg')}
+.sc3{background-image:url('assets/sc3.jpg')}
+.sc4{background-image:url('assets/sc4.jpg')}
+.sc5{background-image:url('assets/sc5.jpg')}
+.sc9{background-image:url('assets/sc9.jpg')}
+.sc11{background-image:url('assets/sc11.jpg')}
+/* RUSKYVISKY-WEB-EXTRA */
+:root{--coral:#e07a5f;--ok:#71c7bc}
+html,body{overflow-x:hidden}#app{overflow-x:clip}
+.start .btn{padding:.76em 1.02em;font-size:.92em}
+.btn.calcBtn{border-color:#d4b66c99;color:var(--light);background:#d4b66c18}
+.btn.calcBtn:hover{background:#d4b66c2e;border-color:var(--gold);color:#fff}
+.tabs{display:flex;gap:.45em;margin-top:.85em;flex-wrap:wrap}
+.tabs button{padding:.44em .82em;border-radius:6px;border:1px solid var(--line);background:#151512;font-size:.86em;font-weight:550;color:var(--dim)}
+.tabs button.sel{background:var(--gold);color:#1b1916;border-color:var(--gold);font-weight:650}
+.tabs button:hover:not(.sel){border-color:var(--gold);color:var(--ink)}
+.badge{display:inline-block;font:600 .72em/1.2 var(--mono);padding:.22em .55em;border-radius:4px;border:1px solid var(--line);color:var(--dim);letter-spacing:.04em}
+.badge.jump{border-color:#d4b66c66;color:var(--gold)}
+.calcTrigger{margin-top:.95em;width:100%;justify-content:center;border-color:#d4b66c77;background:#d4b66c14;color:var(--light)}
+.calcTrigger:hover{background:#d4b66c28;border-color:var(--gold)}
+dialog#calcPop{width:min(96vw,64em);max-width:calc(100vw - 12px);max-height:90svh;overflow-y:auto;overflow-x:hidden}
+.calcBody{padding:1.25em 1.6em 1.55em}
+.calcGrid{display:grid;grid-template-columns:1.12fr .88fr;gap:1.45em;align-items:start}
+.calcGrid>*{min-width:0}
+.ctrlGroup{margin-bottom:1.08em}
+.ctrlHead{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;margin-bottom:.35em;flex-wrap:wrap}
+.ctrlHead label{font:600 .78em/1.3 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.ctrlHead b{font:600 .95em/1.2 var(--mono);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:.38em;margin-bottom:1.1em;padding-bottom:.95em;border-bottom:1px solid var(--line)}
+.presets button{font:500 .76em/1.2 var(--mono);padding:.42em .72em;border-radius:5px;border:1px solid #ffffff2b;background:#171613;color:var(--dim)}
+.presets button:hover{border-color:var(--gold);color:var(--light)}
+.resultBox{border:1px solid #d4b66c44;background:linear-gradient(145deg,#2a2821,#1d1c19 72%);border-radius:10px;padding:1.2em 1.25em;min-width:0}
+.resultNum{font:400 2.95em/1 var(--book);color:var(--light);letter-spacing:-.04em;margin:.18em 0 .1em}
+.resultSub{font:500 .8em/1.4 var(--mono);color:var(--dim);margin-bottom:.8em}
+.statusPill{display:inline-flex;align-items:center;gap:.45em;font:600 .78em/1.3 var(--mono);padding:.36em .72em;border-radius:6px;margin-bottom:.75em;letter-spacing:.03em;max-width:100%}
+.statusPill.ok{background:#71c7bc22;color:#8ee4d9;border:1px solid #71c7bc66}
+.statusPill.warn{background:#d4b66c22;color:#f2d896;border:1px solid #d4b66c77}
+.statusPill.over{background:#e07a5f26;color:#ffaa93;border:1px solid #e07a5f88}
+.statusPill.cpu{background:#ffffff14;color:var(--light);border:1px solid #ffffff38}
+.stackBarWrap{position:relative;margin:.95em 0 .45em}
+.stackBar{display:flex;height:1.15em;background:#141310;border:1px solid #ffffff22;border-radius:5px;overflow:hidden}
+.stackBar span{height:100%;transition:width .2s ease}
+.sb-w{background:var(--gold)}.sb-kv{background:var(--teal)}.sb-sys{background:#8d877a}.sb-over{background:var(--coral)}
+.capMark{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff;box-shadow:0 0 6px #000;pointer-events:none}
+.capMark:after{content:attr(data-cap);position:absolute;top:-1.45em;right:-.2em;font:600 .66em var(--mono);color:#fff;white-space:nowrap}
+.legendRow{display:flex;flex-wrap:wrap;gap:.8em;font:500 .73em/1.3 var(--mono);color:var(--dim);margin:.45em 0 .85em}
+.legendRow span{display:inline-flex;align-items:center;gap:.35em}
+.legendRow i{display:inline-block;width:.75em;height:.75em;border-radius:2px}
+.advice{font-size:.9em;line-height:1.45;padding:.72em .9em;border-left:3px solid var(--gold);background:#d4b66c0f;margin:.85em 0;color:#efe9dc}
+.advice.over{border-left-color:var(--coral);background:#e07a5f14}
+.advice.ok{border-left-color:var(--teal);background:#71c7bc12}
+.formulaBox{font:.82em/1.45 var(--mono);padding:.62em .8em;background:#141310;border:1px solid var(--line);border-radius:6px;color:var(--dim);margin:.65em 0;overflow-wrap:anywhere}
+.formulaBox b{color:var(--light)}
+.copyRow{display:flex;gap:.55em;margin-top:.9em;flex-wrap:wrap}
+.copyRow .btn{font-size:.82em;padding:.5em .82em}
+.txtArea{width:100%;min-height:6.4em;background:#141310;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.7em .85em;font:.9em/1.45 "Segoe UI",Arial,sans-serif;resize:vertical;margin:.45em 0}
+.txtArea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.miniStats{display:flex;flex-wrap:wrap;gap:.9em;font:.78em/1.3 var(--mono);color:var(--dim);margin:.35em 0 .7em;align-items:center}
+.miniStats b{color:var(--light)}
+.glossaryMeta{display:flex;justify-content:space-between;align-items:center;gap:.6em;margin-top:.6em;font:.75em var(--mono);color:var(--dim);flex-wrap:wrap}
+#results .seriesRow{display:grid;grid-template-columns:2.5em minmax(8.5em,29%) 1fr auto;gap:.55em;align-items:baseline;width:100%;border-bottom:1px solid var(--line);padding:.78em 0}
+#results .seriesRow.static{cursor:default}
+#results .seriesRow.static:hover{background:transparent;color:inherit}
+@media(max-width:850px){
+  dialog#calcPop{width:calc(100vw - 16px);max-width:calc(100vw - 16px)}
+  dialog#calcPop .panel{padding:.9em 1em .8em}
+  .calcGrid{grid-template-columns:1fr;gap:1.05em}
+  .resultBox{order:-1}
+  .calcBody{padding:.95em 1em 1.2em}
+  .presets button{font-size:.71em;padding:.38em .58em}
+  #results .seriesRow{grid-template-columns:2.3em 1fr}
+  #results .seriesRow small{grid-column:2}
+  #results .seriesRow .badge{grid-column:2;justify-self:start;margin-top:.25em}
+}
+
+</style>
+<body><div id="app"><header><div class="flex"><button class="brand" onclick="go(0)" aria-label="Ders kapağı"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12 20 4l16 8-16 8z" fill="#D4B66C" stroke="#D4B66C"/><path d="m4 20 16 8 16-8M4 28l16 8 16-8"/></svg>Ruskyvisky</button><span class="tag">LOKAL MODELLER · DERS 01</span></div>
+<div class="tools"><button class="btn calcBtn" onclick="openCalc('vram')" id="calcBtn" title="VRAM ve Model Boyutu Hesaplayıcı (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8"/></svg><span class="txt">Hesaplayıcı</span> <kbd>H</kbd></button><button class="btn" onclick="panel(true)" id="book" title="Sözlük · 50 + 72 kavram (S)"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M12 5Q6 2 2 4v15q4-2 10 1 6-3 10-1V4q-5-2-10 1v15"/></svg>Sözlük <kbd>S</kbd></button><button class="btn plain" onclick="panel(false)" title="İçindekiler (İ)" id="menu" aria-label="İçindekiler"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span class="txt">İçindekiler</span></button><button class="btn plain" onclick="readNote()" title="Ders metni (M)"><span class="txt">Metin</span></button><button title="Tam ekran (F)" aria-label="Tam ekran" class="btn square" onclick="full()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div><button class="only" onclick="clean()" aria-label="Kayıttan çık">×</button></header>
+<main id="view"></main>
+<footer><div class="num"><b id="no"></b><span>/ 14</span></div><div id="rail"></div><div class="arrows flex"><span class="note" title="Kayıt görünümü (K)" onclick="clean()" style="cursor:pointer">Kayıt <kbd>K</kbd></span><button title="Önceki konu (←)" id="prev" class="btn square" aria-label="Önceki konu" onclick="move(-1)">←</button><button title="Sonraki konu (→)" id="next" class="btn square" aria-label="Sonraki konu" onclick="move(1)">→</button></div></footer></div>
+
+<dialog id="pop"><div class="panel"><div class="between"><h3 id="pt"></h3><button class="btn square" aria-label="Kapat" onclick="pop.close()">✕</button></div><div id="glossaryTabs" class="tabs" hidden><button id="gtLesson" class="sel" onclick="setGlossaryScope('lesson')">Ders 1 · 50 kavram</button><button id="gtAll" onclick="setGlossaryScope('all')">Tüm seri · 72 kavram</button></div><input id="search" placeholder="Kavram veya açıklama ara… (örn. VRAM, token, GGUF)" aria-label="Kavram ara" autocomplete="off"><div id="glossaryMeta" class="glossaryMeta" hidden></div></div><div id="results"></div></dialog>
+
+<dialog id="calcPop"><div class="panel"><div class="between"><h3>Lokal Model Hesaplayıcı</h3><button class="btn square" aria-label="Kapat" onclick="closeCalc()">✕</button></div><div class="tabs"><button id="ctVram" class="sel" onclick="setCalcTab('vram')">VRAM &amp; Model Boyutu</button><button id="ctToken" onclick="setCalcTab('token')">Bağlam &amp; Token Bütçesi</button></div></div><div id="calcBody" class="calcBody"></div></dialog>
+
+<script>
+const notes=["Herkese merhaba, lokal modeller serisinin ilk dersine hoş geldiniz. Bugün bir yapay zekâ modeli seçerken nelere bakacağımızı öğreneceğiz. Bunun için yan yana iki model açtım.\n\nŞu tabloyla başlayalım. Birinin adında dört B yazıyor, diğerinde sekiz B. Şimdilik B’nin ne anlama geldiğini bilmenize gerek yok. Sadece şu iki satıra bakın.\n\nİlk satırda sekiz B önde. Bir alt satıra geçtiğimde bu sefer dört B öne geçiyor. Sadece ilk satıra baksaydım sekiz B’yi seçecektim. Şimdi karar vermeden önce bu iki testin neyi ölçtüğüne bakmam lazım.\n\nBir de benim bu modeli ne için kullanacağımı bilmemiz lazım. Mesela ben bu videonun metnini hazırlarken bir araştırmadan aldığım puanı yanlış modelin yanına yazmış olayım. Rakam doğru, modelin adı yanlış. Ben bu hatayı yakalayabilecek bir model arıyorum. Dersin sonunda aynı tabloya dönüp bu iş için nasıl bir deneme hazırlayacağımızı birlikte göreceğiz.\n\nBen bu seriyi hazırlamaya Türkçe kaynak ararken karar verdim. “Beş dakikada bilgisayarınıza bedava yapay zekâ kurun” diyen bir sürü video var. Adımları takip edip ilk cevabı alıyorsunuz. Sonra kendi yazınızı açıyorsunuz. İki paragraflık örnekte hatayı bulan model, yazının tamamını kontrol ederken aynı hatayı atlıyor. Daha büyük bir model indirmeden önce ben o uygulamanın yazının ne kadarını modele gösterdiğine bakarım. Birazdan bunun hesabını da beraber yapacağız.\n\nO yüzden kurulumu ikinci derse bıraktım. Bugün önce bir modelin nasıl çalıştığını anlayalım. Sonra indirme sayfasını beraber okuyup bilgisayarımızın yetmediği yerde hangi seçeneklerimiz olduğuna bakalım.","Çoğumuz yapay zekâyı ilk defa bir sohbet penceresinde kullandık. Bir şey yazıyoruz, birkaç saniye sonra cevap gelmeye başlıyor. Şimdi bu pencerenin arkasında neler olduğuna bakalım.\n\nSolda benim bilgisayarım, sağda uzaktaki bir sunucu var. İlk örnekte yazdığım metin bu sunucuya gidiyor. Model orada çalışıyor, ürettiği cevap da benim ekranıma geliyor.\n\nŞimdi aynı modelin dosyalarını kendi bilgisayarıma indirdiğimi düşünün. Yazıyı yine aynı pencereye yazıyorum. Bu sefer cevabı benim bilgisayarım üretiyor. İşte bir modeli lokal olarak çalıştırmak bu demek. Ekranda gördüğümüz sohbet penceresi hiç değişmedi. Değişen, hesabın yapıldığı yer.\n\nBu ayrımın günlük hayatta benim için en önemli karşılığı kontrol. Diyelim ki videolarımda kullandığım kaynakları kontrol etmek için bir düzen kurdum. Dosyaları nasıl okutacağımı, nasıl bir talimat yazınca iyi sonuç aldığımı buldum. Bulutta kullandığım hizmet yarın limitimi kısabilir, alıştığım sürümü kaldırabilir. Hatta bazen geçen hafta gayet güzel çalışan şey bu hafta çalışmıyor. Hani “Modeli nerflemişler” diyoruz ya, çoğu zaman neyin değiştiğini bile bilmiyoruz.\n\nKendi bilgisayarımda işime yarayan sürümü ayarlarıyla beraber saklayabiliyorum. Yarın yenisi çıkarsa aynı yazıyı bir de onunla kontrol ederim. Baktım eskisi hataları daha iyi yakalıyor, eskisiyle devam ederim.\n\nBenim lokal modellerde gelecek görmemin sebebi de bu seçeneğin giderek daha fazla işte kullanılabilir hâle gelmesi. Yapay zekâ tarafında benim asıl ilgimi çeken şey tabanın ne kadar hızlı yükseldiği. İki üç yıl önce güçlü sunuculara ihtiyaç duyduğumuz bazı işleri bugün sıradan bir bilgisayara sığan modellerle yapmaya başladık.\n\nDev veri merkezlerinde çalışan sistemlerin yerini tamamen lokal modellerin alacağını düşünmüyorum. Özellikle adım adım muhakeme isteyen ağır işlerde en iyi modellerle arayı kapatmak kolay değil. Ama bu hızla giderse kendi bilgisayarımızda çalıştırdığımız modellerin bazı işlerde yakın zamanda bugünkü Fable ve Astra seviyesine yaklaşacağını düşünüyorum. Özellikle bugünkü diyorum. Onlar da gelişmeye devam edecek.\n\nBir de işin rekabet tarafı var. Modeli indirip kendim çalıştırabiliyorsam, kullandığım hizmetin şartları değiştiğinde elimde gerçek bir alternatif var. Ben açık ağırlıklı modellerin bu işin tekelleşmesinin önünde durduğunu düşünüyorum. Bu rekabet günün sonunda bize yarıyor.\n\nGelin şimdi o araştırmadaki hatayı bulma işine dönelim. Elimde bir yazı var, bir de kontrol edeceğim kaynak. Metinle çalışacağım için bugün büyük dil modelleriyle ilgileneceğiz. İngilizcesi Large Language Model. Model sayfalarında kısaca LLM diye göreceksiniz. LLM bana modelin türünü söylüyor. Lokal kelimesi de biraz önce gördüğümüz gibi nerede çalıştığını.\n\nBu arada şu sağ üstte bir sözlük var. Bugün duyacağınız elli kavramı, örnekleriyle beraber oraya koydum. Birazdan aynı dosyanın adında bile birkaç tanesi yan yana gelecek. Hepsini ilk seferde aklınızda tutmaya çalışmayın. Takıldığınız kelimeyi buraya yazınca doğrudan anlattığımız yere dönebilirsiniz.\n\nİlk kez model aradığınızda Ollama, LM Studio, Qwen ve Hugging Face gibi isimler yan yana çıkıyor. Bunları bizim örneğimizde kullanacağımız sıraya koyalım.\n\nBen önce Hugging Face’e giriyorum. Burası modellerin yayımlandığı, dosyalarını bulabileceğiniz bir platform. Arama kısmına Qwen yazıyorum. Karşıma bir sürü sonuç çıkıyor çünkü Qwen bir model ailesi. Yani aynı isim altında yayımlanan, birbiriyle ilişkili pek çok model var.\n\nİçlerinden birine tıklayınca açılan açıklama sayfasının adı model kartı. Modeli kim yayımlamış, hangi iş için geliştirmiş, nasıl test etmiş, bunları burada okuyabiliyorum. Seçtiğim modeli kendi bilgisayarımda çalıştırmak için de Ollama ya da LM Studio gibi bir uygulama kullanabilirim.\n\nŞu an hâlâ seçim aşamasındayız. O yüzden model kartının en üstündeki isimden başlayalım.","Qwen iki buçuk, bir buçuk B, Instruct. Bunu tek bir isim gibi okuyunca insanın aklında pek bir şey kalmıyor. Ben şuradaki bir buçuk B’yi yedi B yaptığımda değişen kısım çok daha net görünüyor.\n\nQwen ailenin adı. İki buçuk burada sürümü.\n\nModelin eğitim sırasında değeri ayarlanabilen sayılarından her birine parametre diyoruz. Şu bir buçuk B dediğimiz de yaklaşık bir buçuk milyar parametre. B, İngilizcede milyar anlamına gelen billion kelimesinden geliyor.\n\nBu sayıların nasıl ayarlandığını anlamak için eğitimin bir anına bakalım. Elimizde yazının tamamı var. Bir noktaya kadar olan kısmı gösterip sıradaki parçaya modelin ne kadar ihtimal verdiğine bakabiliyoruz. Orada gerçekte ne yazdığını bildiğimiz için de bir hata hesaplayabiliyoruz. Bu hatadan yararlanarak o parametreleri güncelliyoruz.\n\nAğırlıklar, yani weights, modelin bu süreçte öğrendiği sayısal değerler. Hani bir modeli indirirken bazen birkaç gigabayt, bazen onlarca gigabayt dosya iniyor ya, bunun büyük kısmını o ağırlıklar oluşturuyor.\n\nBen dosyayı açıp bir şey yazdığımda artık bu ağırlıkları kullanıyorum. Bu aşamanın adı inference, Türkçesiyle çıkarım. Bir modelin eğitiminde binlerce ekran kartı kullanıldığı haberini görüp sonra birinin aynı modeli tek bir makinede çalıştırdığını görebilirsiniz. Ben o dosyayı indirince baştan eğitim yapmıyorum. Eğitimin sonunda elde ettikleri sayılar zaten dosyanın içinde.","Modelin adının sonundaki Instruct kısmını şimdilik atlamıştık. Yan yana iki sürüm açınca bunun niye önemli olduğu anlaşılıyor. Base, temel model demek. İlk eğitimden sonra elinizdeki model bir metnin devamını getirmekte gayet iyi olabilir. Ama sizin yazdığınız soruyu da devam ettirilmesi gereken bir metin gibi görebilir. Mesela “Bana üç tane video başlığı yaz” diye başladınız. Altına “Bir de açıklama ekle” yazıp sizin adınıza talimat vermeye devam edebilir.\n\nInstruct, talimatları takip etmesi için ayrıca eğitilmiş model. İlk defa indirip sohbet etmek istiyorsanız ben olsam önce bununla başlardım. Bazı modellerde bu ayrım doğrudan ismin içinde yazar. Yazmıyorsa model kartına bakarsınız.\n\nPrompt, modele ilettiğiniz istek ve onunla beraber verdiğiniz bilgiler. Mesela “Tamamını Türkçe yaz” dediğimde bu benim promptumun bir parçası. Ben böyle bir şey yazdım diye karşımdaki modelin buna ne kadar iyi uyacağını henüz bilmiyorum.\n\nAz önce bir buçuk B’yi yedi B yaptık. Ailesi aynı, ikisi de Instruct. Yedi B’nin daha fazla parametresi olduğunu isminden öğrendim. Türkçe bir yazıda koyduğum kurallara ne kadar uyduğunu görmek içinse artık dosya adından kafamı kaldırıp yazdığına bakmam lazım.\n\nMesela ben yeni bir modeli ilk kez açtığımda genelde iki şey yapıyorum. Birincisi, modele direkt “Sen kimsin, seni kim üretti?” diye soruyorum.\n\nDosyayı zaten ben indirdim, kimin yayımladığını biliyorum. İşin eğlenceli tarafı bazen modelin benden çok daha farklı bir fikri oluyor. Kendini başka bir şirketin modeli olarak tanıtabiliyor. Böyle bir cevap görünce benim de aklıma hemen eğitimde başka modellerin cevaplarını kullanmış olabilecekleri geliyor.\n\nTam bu konuyla ilgili çok ilginç bir çalışmaya denk geldim. Carnegie Mellon'daki araştırmacılar, Claude'un verdiği bin tane cevabı kullanarak bir Qwen modeline ek eğitim veriyorlar. Yalnız burada özellikle dikkat ettikleri bir şey var. İçinde modelin ya da şirketin adı geçen örnekleri ayıklıyorlar.\n\nSonra bu modele farklı şekillerde kim olduğunu soruyorlar. Ek eğitimden önce modelin kendisini Claude olarak tanıttığı cevapların oranı yüzde birin altında. Ek eğitimden sonra bu oran yaklaşık yüzde kırka çıkıyor.\n\nBen bu çalışmayı görünce kendi sorduğum soruda en çok şurası ilgimi çekti. Adamlar isimleri özellikle ayıklamış. Buna rağmen modelin cevabı değişiyor. Dolayısıyla ben evde bir modele kim olduğunu sordum, bana başka bir isim söyledi diye eğitim verisinde kesin şu modelin çıktıları var, hatta oradan bir sızıntı yakaladım diyemem. Benim için bu, biraz daha araştırmak isteyeceğim bir ipucu.\n\nİkinci baktığım şey halüsinasyon. Halüsinasyon dediğimiz şey, modelin bir dayanağı olmayan bilgiyi gayet doğruymuş gibi yazabilmesi. Ben o yüzden genellikle doğrusunu bildiğim bir konuda yazı hazırlatıyorum. İlk baktığım yer de nerede uydurmuş, orası oluyor. Mesela bir araştırmadan bahsediyor. Araştırmanın başlığı var, yazarların isimleri var, tarihi bile var. Linke gidiyorsunuz, öyle bir yayın bulamıyorsunuz. Bazen de yayın gerçekten var ama modelin söylediği sonuç orada hiç geçmiyor.\n\nBen bu videonun metnini kontrol ettirecek olsam mesela şöyle bir kural koyarım. “Kaynakta bulamadığın sayıya dokunma. Yanına ‘bulamadım’ yaz.” Sonra da metnin sonuna bilerek yanlış bir sayı koyarım.\n\nDüşünün, on sayfalık metni okumuş, bütün imla hatalarımı bulmuş. Bir de en sona gelmiş, benim uydurduğum sayının yanına gayet güzel bir kaynak eklemiş. Ben şimdi bu yazıyı baştan sona bir daha kontrol edeceğim. Bana iş çıkardı.","Burada hemen modeli suçlamak da çok kolay. Ben ilk sayfaya bir kural yazdım, son sayfada o kuralı bozdu. Önce o son sayfayı işlerken ilk sayfanın hâlâ önünde olduğundan emin olmam lazım.\n\nContext, yani bağlam. Modelin o an önünde bulunan bilgilerin tamamı. Ben buna masanın üstündeki açık sayfalar gibi bakıyorum. Bir kitabın tamamı bilgisayarımda kayıtlı olabilir. Benim şu anda okuyabildiğim kısmı, önümde açık olan sayfalar. Uygulama eski konuşmaları kaydetmiş olabilir ama o an modele hangilerini gösteriyor, bu ayrı bir konu.\n\nEkranda bu alanı sayfayla ölçmüyoruz. Şu gördüğünüz küçük parçaların hesabı token üzerinden yapılıyor. Token, modelin metni işlerken kullandığı birim. Bazen bir kelime tek bir token olabiliyor, bazen kelime birkaç parçaya ayrılıyor. Noktalama işaretleri de yer tutabiliyor.\n\nBurada Türkçe yazanları ilgilendiren güzel bir ayrıntı var. Tokenizer, metnin nasıl bölüneceğini ve parçaların hangi sayılarla temsil edileceğini belirleyen araç. Aynı Türkçe paragrafı iki farklı modelin tokenizer'ıyla sayarsanız farklı sonuçlar çıkabilir. Bu yüzden ben bir yerde “Şu kadar tokena şu kadar kitap sığıyor” diye bir şey gördüğümde önce hangi dilde, hangi modelle hesaplamışlar, ona bakarım.\n\nŞu çubuğun tamamı da context window, yani bağlam penceresi. Demin masanın üstüne sayfaları açmıştık ya, bu da masanın büyüklüğü.\n\nŞu örneğe bakın. Sekiz bin yüz doksan iki tokenlık bir alanımız var. Bunun altı bin yüz kırk dört tanesini girişte kullanmışız. En fazla iki bin kırk sekiz token yer kaldı. Buradan girdiyi artırdığımda cevap için kalan alan da azalıyor. Uygulamanın arka tarafta eklediği talimatların da bu hesapta payı var.\n\nŞimdi tekrar model kartına dönelim. Qwen iki buçuk yedi B'nin sayfasında yüz otuz bir bin yetmiş iki yazıyor. Aynı sayfayı aşağı kaydırınca otuz iki bin yedi yüz altmış sekiz yazıyor. İkisi de aynı modele ait. Birisi desteklediği uzunluk, diğeri de yayınlanan ayar dosyasındaki başlangıç değeri. Daha uzun metinler için ek ayar tarif etmişler.\n\nBen o uzun metnin sonuna koyduğum hatayı kontrol etmeden önce, uygulamada kaç tokenlık yer açıldığını kontrol ederim. Sonra aynı denemeyi bir de sadece son paragrafla yaparım. Kısacık metinde de kaynak uyduruyorsa bağlamı büyütmekle uğraşmadan önce elimde çok daha basit bir örnek var. Hatayı tek paragrafta gösterebiliyorum.","Artık elimizde kısa bir deneme metni var. Bunu yedi B ile kendi bilgisayarımda denemek için dosyalara geçiyorum. Aynı isim alt alta yazıyor, dosyalardan biri öbürünün neredeyse yarısı kadar. İkisinde de yedi milyar parametre var. Aradaki farkın bir sebebi quantization, yani kuantizasyon. Ağırlıkları daha düşük hassasiyetle saklayarak kapladıkları alanı azaltabiliyoruz. Şöyle düşünün. Bir ölçüm yaptınız, virgülden sonra altı basamak yazdınız. Ben iki basamağını tutuyorum. Hâlâ aynı ölçümden bahsediyoruz ama bir miktar ayrıntı kaybettim. Burada da benzer bir tercih yapıyoruz.\n\nBit, iki farklı değer alabilen bilgi birimi. Sekiz bit bir bayt. Bu kısmı hatırlayın çünkü bir modelin bellekte ne kadar yer isteyeceğini kabaca hesaplamak için kullanacağız.\n\nQ dört ve Q sekiz, dosya isimlerinde göreceğiniz kuantizasyon seçenekleri. Kabaca ağırlık başına dört bit, sekiz bit gibi düşünebilirsiniz. Şimdi şu sayfada yedi milyar parametreyi sabit tutalım. Sekiz bitte ham ağırlık hesabı yedi gigabayt. Dörde tıkladığımda üç buçuk gigabayta düşüyor. Bakın, yukarıda hâlâ yedi B yazıyor. Parametre sayısı aynı kaldı.\n\nİndirme sayfasında üç buçuk gigabaytı birebir aramayın. Bazı kısımlar farklı hassasiyette tutulabiliyor. Bir de bu sayıların nasıl okunacağını tarif eden ek bilgiler var. O yüzden bu hesabı kabaca fikir vermesi için kullanıyorum.\n\nGGUF bir dosya biçimi. Şurada dosyanın en sonunda gördüğünüz uzantı. Modelin ağırlıkları ve onları nasıl kullanacağımızla ilgili bilgiler aynı dosyada bulunabiliyor. GGUF yazısını görürseniz biçimini, Q dört yazısını görürseniz de yaklaşık hangi hassasiyette saklandığını öğrenmiş oluyorsunuz.","Dosya diske sığdı. Benim bilgisayarda asıl sıkıntı bunu çalıştırmaya başlayınca çıkıyor. CPU, bilgisayarın ana işlemcisi. GPU da grafik işlemcisi. Modelin hesaplarında birbirine benzeyen çok sayıda işlemi aynı anda yapabilmek önemli. Ekran kartlarının bu kadar çok konuşulmasının sebeplerinden biri de GPU'nun bu işlerde iyi olması.\n\nRAM, sistem belleği. Bilgisayarınızdaki açık programlar buradan yer kullanıyor. VRAM ise ayrı bir ekran kartınız varsa o kartın kendi belleği. Benim bilgisayarımda RX beş yüz seksen var, bunun da dört gigabaytlık sürümü.","Kâğıt üstünde çok güzel denk geldi. Dört gigabaytlık kartım var, az önce üç buçuk gigabayt hesapladık. Yarım gigabayt da arttı. Şu çubuğu biraz oynatacağım. Modelin boyutuna hiç dokunmuyorum. Sadece geri kalan işlere biraz daha yer ayırıyorum. Bakın, dört gigabaytı geçtik bile. Bu bir örnek hesap, şu anda kartımdan ölçüm almıyorum.\n\nO kalan alanın bir kısmını KV cache kullanıyor. KV cache, modelin önceki tokenlar için yaptığı bazı hesapları sakladığı önbellek. Bir sayfa boyunca işlem yaptınız, ara sonuçları da bir kâğıda yazdınız. Bir sonraki adımda hepsini baştan hesaplamak zorunda kalmıyorsunuz. Ama o kâğıda da masada yer açmanız gerekiyor.\n\nKonuşma uzadıkça bu önbelleğin ihtiyacı artabiliyor. Bir de yazılımın kendi kullandığı alan var. Kartı başka programlar kullanıyor olabilir. Hatta ilk önce benim kullandığım yazılım bu kartı destekliyor mu, ona bakmam gerekiyor.\n\nOffload dediğimiz şey de hesaplama işinin bir kısmını başka bir işlemciye aktarmak. Örneğin bazı katmanlar ekran kartında, kalanı ana işlemcide çalışabilir. Ekran kartı olmayan arkadaşlar da uygun bir modeli işlemciyle deneyebilir. Kendi bilgisayarınızda işi kimin yaptığını bir sonraki videoda kontrol edeceğiz.\n\nBen bu dosyayı alıp daha güçlü bir makinede de deneyebilirim. Bunu yapabilmemin sebebi ağırlıklara erişebilmem. Modelin sayfasında açık ağırlık, İngilizcesiyle open weights yazdığında kastedilen bu.\n\nModel revizyonu da bu dosyaların belirli bir sürümü. Bu seride bir karşılaştırma yaparken modelin ismiyle beraber o sürümü de bir kenara yazmak istiyorum. Çünkü yarın aynı sayfayı açtığımda dosyalar güncellenmiş olabilir.\n\nİşte başta bahsettiğim kontrolün günlük hayatta karşılığı bu. Ben yazıyı yirmi kere düzeltirken her seferinde kaç token harcadım diye hesap yapmıyorum. Elektriğini, donanımını ben karşılıyorum. Kullandığım programlar, model ve belgeler bilgisayarımdaysa internet kesilse de çalışmaya devam edebiliyorum.\n\nVideonun başında tabanın hızla yükseldiğinden bahsetmiştim. Şimdi az önceki yarım gigabaytlık hesabı düşünün. Bir işi yapabilen en küçük model biraz daha küçüldüğünde, o işi ilk defa kendi bilgisayarında yapabilecek insanlar var. Stanford’un raporunda tam da bu yüzden durup bir daha baktığım bir grafik var.","Bu grafiği okumak için baştaki tabloda da gördüğümüz testlerin ortak adını bilmek işimizi kolaylaştıracak. Benchmark, belirli kurallarla yapılan karşılaştırma testi. Burada kullandıkları testin adı MMLU. Farklı alanlardan çoktan seçmeli sorular içeren bir sınav. Stanford’un iki bin yirmi beşte yayımladığı raporda yüzde altmışı bir çizgi olarak almışlar. Yıllara göre o çizgiyi geçen en küçük modelleri yan yana koymuşlar.\n\nİki bin yirmi iki için gösterdikleri model beş yüz kırk milyar parametreli. İki bin yirmi dörtte üç virgül sekiz milyar parametreli bir model de bu eşiği geçiyor. Biraz önce o B ne anlama geliyor konuşmuştuk. Bakın burada beş yüz kırk B, burada üç virgül sekiz B.\n\nBu iki modelin her konuda birbirinin yerini tutacağını buradan çıkaramam. Ama belli bir eşiğe ulaşmak için zaman içinde ne kadar daha küçük bir modelin yeterli olabildiğini görmek ilginç.\n\nEpoch AI da tek bir üst düzey oyuncu ekran kartında çalıştırılabilen modellerin, dönemin en iyi modellerini ne kadar geriden takip ettiğine bakmış. İki bin yirmi beşin ağustosunda yayınladıkları çalışmada, baktıkları testler üzerinden altı ila on iki ay gibi bir farktan bahsediyorlar. Burada örnek verdikleri kart RTX elli doksan. Gerçek kullanımda da bu sürenin daha uzun olabileceğini kendileri söylüyorlar.\n\nŞimdi benim bilgisayarımla bir 5090'ı yan yana koyup hangisi daha hızlı cevap veriyor diye bakacaksak bunun için seri çekmeye gerek yok. Biz bu seride ekran kartı yarıştırmayacağız. Yarıştıracağımız şey modellerin kendisi.\n\nBenim merak ettiğim, bugün ulaşabildiğimiz açık ağırlıklı modellerin gerçek bir işte tam olarak nerede kırıldığı. Mesela demin metnin sonuna koyduğumuz sayıyı buldu diyelim. Bir sonraki denemede o sayıyı hiç değiştirmeyeceğim. Sadece yanındaki modelin adını değiştireceğim.\n\nBu sefer belgede o sayı gerçekten geçiyor. Arama yapıp rakamı bulursanız her şey doğru görünüyor. Bir sütun sola kayınca rakamın başka modele ait olduğunu fark ediyorsunuz. Benim böyle bir denemede ayrıca baktığım şey talimat takibi. “Emin olmadığın yeri işaretle, metne dokunma” dediysem, hatayı bulup bütün paragrafı baştan yazması da benim için hata.\n\nDiyelim ki geçen hafta kullandığım sürüm bunu gayet güzel yapıyordu. Bugün yenisi çıktı, matematik puanı yükselmiş. Ama benim paragrafları artık kafasına göre değiştiriyor. Daha önce çalışan bir şeyin yeni sürümde bozulmasına regresyon diyoruz. Eski çıktıyı da o yüzden saklıyorum. İkisini açıp yan yana okuyabileyim.\n\nFarklı ailelerden modelleri, aynı ailenin farklı boyutlarını, hatta tek bir iş için özelleşmiş küçük modelleri yan yana göreceğiz.\n\nÖnce modelin verdiği ilk cevabı saklayacağım. Sonra sadece talimatı daha açık yazıp bir daha deneyeceğim. En son da araştırmanın ilgili sayfasını açacağım önüne. Böyle yapınca bazen benim ne istediğimi doğru düzgün anlatamadığım ortaya çıkacak. Bazen de modelin o bilgiyi görmeden doğru cevap vermesi zaten mümkün olmayacak.\n\nÇünkü ben bir modeli ilk gün silip ertesi gün çok daha büyüğünü indiriyorsam, en azından neyi düzeltmeye çalıştığımı bileyim.","Şimdi ben bu karşılaştırmayı kendi kartıma sığan modellerle sınırlarsam daha başlamadan adayların bir kısmını elemiş olacağım. O yüzden serinin bir bölümünde aynı dosyaları alıp başka bir bilgisayara geçeceğiz. Masamdan kalkmadan.\n\nBulut modeli dediğimizde hesabı uzaktaki bir makine yapıyor. Bizim örneğimizde çalıştıracağımız modeli yine biz seçiyoruz. Benim bilgisayarımda lokal çalışan dosyayı alıp buluttaki ekran kartında da çalıştırabiliriz.\n\nMesela Google Colab’ı açtığımda bir sayfada yazdığım açıklamayı, hemen altında kodu, onun altında da modelin cevabını görebiliyorum. Buna notebook, yani defter diyoruz. Aynı defteri bir de Kaggle’da açacağız.\n\nBen bu deftere yarın tekrar girdiğimde dün aldığım cevabı hâlâ görebilirim. Hemen altına yeni bir şey yazıp çalıştırdığımda ise bana modelin yüklü olmadığını söyleyebilir. İlk seferinde insanın eli yukarı gidiyor, çünkü iki satır önce model bana cevap vermiş zaten.\n\nO cevabı sayfayla beraber kaydettim. Runtime, yani çalışma zamanı, kodu çalıştırdığım ortam. O sırada bana ayrılan makine çoktan kapanmış olabilir. Yeniden bağlanınca modeli tekrar yüklemem gerekebilir. Bir de kota var. Hesabıma tanınan kullanım hakkı. Ücretsiz bir ekran kartı bulsam bile kullanacağım süre sınırlı olabilir. Bugün bana çıkan kart yarın size çıkmayabilir.","Ben bu akşam oturup iki saat boyunca aynı kartta deneme yapacaksam RunPod’a da bakarım. Orada kendime ayırdığım çalışma ortamının adı Pod. O bölümde makineyi kapattıktan sonra da hesabı açıp bakacağız. Sakladığım dosyalar için ücret işlemeye devam ediyorsa bunu da denemenin maliyetine eklemem lazım.\n\nBir de benim video işini düşünün. Yeni metin yazdığımda çalışacak, sonra belki üç gün yüzüne bakmayacağım. Modal’da göreceğimiz serverless burada işime yarayabilir. Yapılacak işi tarif ediyorum. O iş için ne zaman kaç makine çalıştırılacağını platform yönetebiliyor.\n\nSoğuk başlangıç, yani cold start, hazırda çalışan bir ortam yokken ilk isteğin ortamın açılmasını, bazen de modelin yüklenmesini beklemesi. İlk cevabı çok geç aldım ama ondan sonrakiler gayet hızlı geldi diyorsanız bunun sebeplerinden biri bu olabilir.\n\nŞu an bunların hepsinde hesap açmanıza gerek yok. Ben olsam elimdeki bilgisayarda başlarım. Bir yerde sınırı görürsem artık başka nereye bakacağımı biliyorum.\n\nBenim bu yazıları kontrol eden uygulamayı yaptığımı düşünün. Çok güzel çalıştı. Videonun altına da koyacağım, siz de indirin kullanın. Tam model dosyasını uygulamanın yanına koyarken ilk açtığımız sayfaya, model kartına geri dönmem gerekiyor.\n\nLisans, bir model dosyasıyla neler yapabileceğimin koşullarını yazan metin. Mesela Qwen iki buçuk ailesinde bir buçuk B'nin yanında Apache iki sıfır yazıyor. Şimdi üç B'ye geçiyorum. Burada Qwen Research yazıyor. Bakın aynı ailenin içinde sadece boyutu değiştirdik, lisans satırı değişti. Özellikle bir uygulama yapıp dağıtacaksanız kullandığınız sürümün lisansını açın.\n\nAçık kaynak, yani open source, sistemi kullanma, inceleme, değiştirme ve paylaşma özgürlükleriyle ilgili. Yapay zekâda hangi kodların ve eğitim verisiyle ilgili hangi bilgilerin paylaşıldığı da önemli. Ben şu ana kadar dosyayı indirebildim, kendi bilgisayarımda çalıştırdım. Bunları yapabilmiş olmam, dosyayı uygulamamla birlikte istediğim koşullarda dağıtabileceğim anlamına gelmiyor.","Gelin bu uygulamanın içine biraz daha girelim. Ben her seferinde arşivden doğru araştırmayı kendim bulup ilgili sayfayı açacaksam işin en sıkıcı kısmı yine bende kaldı. Mesela ekran kartıyla ilgili notlarımı arıyorum. O notu aylar önce hangi başlıkla kaydettiğimi hatırlamıyorum.\n\nEmbedding, bir metnin sayılardan oluşan bir vektörle temsil edilmesi. Bunu bir haritadaki konum gibi düşünebilirsiniz. Mesela “ekran kartım yetmiyor” diye aradığımda, başlığında “VRAM ihtiyacı” yazan bir belgenin de karşıma çıkmasını istiyorum. Kelimeler farklı ama konuları birbirine yakın.\n\nRetrieval dediğimiz kısım, arşivdeki ilgili parçaları bulduğumuz aşama. Burada ben uygulamayı bir saniye durdurup bulduğu sayfaya bakmak istiyorum. Diyelim ki önümde yedi B’nin dosyası açık. Aramadan bir buçuk B’nin belgesi gelmiş. Daha model tek kelime yazmadan hatayı bulduk.\n\nDoğru sayfayı bulunca o parçayı demin konuştuğumuz bağlama ekliyoruz. Model cevabı bu bilgilerden yararlanarak üretiyor. Bu yöntemin adı RAG. O bölümde size önce uygulamanın hangi sayfayı açtığını, sonra o sayfadan nasıl bir cevap çıkardığını göstereceğim.","Yalnız o belgede yazamayacakları bir bilgi var. Benim ekran kartımda şu an ne kadar boş yer kaldığı. Ben tarayıcıda birkaç sekme daha açınca o rakam değişebilir. Bunu öğrenmek için uygulamanın bilgisayarımdaki başka bir programla konuşması gerekiyor. API, iki programın birbiriyle nasıl konuşacağını belirleyen arayüz. İkisi de benim bilgisayarımda çalışabilir.\n\nTool calling, araç çağrısı. Mesela model, bilgisayarın o anki boş belleğine bakmak için hangi fonksiyonun çağrılması gerektiğini söyleyebilir. O fonksiyonu çalıştıracak olan uygulama. Arada bir de izin ve kontrol meselesi var. Uygulamaya bu bilgiye erişim vermediysem ekranda gayet ikna edici bir rakam görmem, o rakamın benim bilgisayarımdan okunduğu anlamına gelmiyor.\n\nAjan dediğimiz sistem de aldığı sonuca göre bir sonraki adımını seçebiliyor. Mesela bir dosya bulunamadığında farklı bir isimle tekrar arayabilir. Nerede buna ihtiyaç var, nerede iki satır kod aynı işi daha rahat çözüyor, onu da konuşacağız.\n\nFine-tuning, yani ince ayar, hazır bir modele ek eğitim vermek. Hani videonun başında bir Qwen modelinin kendisini Claude olarak tanıtmasından bahsetmiştik ya, orada yaptıkları işlem buydu. RAG'de önündeki sayfaları değiştirdik. Fine-tuning'de eğitimle bazı parametreleri değiştiriyoruz. İleride kendi verimizle ne yapmak istediğimize göre hangisinin daha mantıklı olduğunu göreceğiz.","İlk tabloya geri dönelim. Bu sefer sayıları bir kenara bırakıp önce soldaki testlerin adlarını okuyalım. Qwen ekibinin teknik raporundaki on sekizinci tablodan iki satır aldım. Qwen üç, dört B ve sekiz B. İkisinde de düşünme modu kapalı.\n\nDemin bir rakamı yanlış modelin yanına yazmaktan bahsediyordum. Gelin bu sefer o hatayı beraber yapalım. Ben videonun metnine “Qwen üç, sekiz B, ZebraLogic’te otuz beş virgül iki puan almış” yazmış olayım. Şu cümle bir saniye burada dursun.\n\nIFEval, doğrulanabilen talimatlara ne kadar uyulduğunu ölçen bir test. Ben uzun Türkçe yazılarda özellikle koyduğum kuralları kontrol ediyorum demiştim. O yüzden burada ilk gözüme çarpan satırlardan biri bu. Dört B'nin puanı seksen bir virgül iki. Sekiz B'ninki seksen üç. Burada sekiz B önde.\n\nZebraLogic ise verilen ipuçlarından ve kısıtlardan hareketle mantık bulmacaları çözmeyi ölçüyor. Aynı iki sütuna tekrar bakın. Dört B otuz beş virgül iki, sekiz B yirmi altı virgül yedi. Bu sefer küçük olan önde.\n\nBenim cümledeki hatayı gördünüz. Otuz beş virgül iki gerçekten raporda var. Testin adını da doğru yazmışım. Ama o puan dört B’ye ait. Ben de sekiz B yazmışım. Uygulama bana bu raporun bağlantısını getirse, ben de sayfada otuz beş virgül ikiyi aratıp bulsam hatalı cümleyi olduğu gibi videoya koyacağım.\n\nİşte ben iki modeli deneyeceksem önlerine bu cümleyi ve tabloyu koyarım. Sekiz B’nin talimat takibinde aldığı seksen üç puan, benim yüz Türkçe talimatımın seksen üçünü uygulayacağı anlamına gelmiyor. Bu hatayı ikisi de yakalarsa ve küçük olan benim bilgisayarımda daha rahat çalışırsa ben önce onu kullanırım.\n\nBu seri bittiğinde kimsenin yapay zekâ mühendisi olmasını ya da her hafta çıkan onlarca modelin adını ezberlemesini beklemiyorum. İstediğim tek bir somut sonuç var. Kendi işinizden ya da günlük hayatınızdan düzenli yaptığınız bir görevi seçin. Elinizdeki bilgisayara veya bütçenize uygun bir model bulun, kendi testinizden geçirin ve sonunda net bir karar verebilin.\n\n“Evet, ben bu işi iyi bir talimat yazarak ya da kendi belgelerimi vererek bilgisayarımda çözebiliyorum.”\n\nYa da tam tersi. “Ben bunu denedim. Bu iş için lokal modelle uğraşmak bana vakit kaybettiriyor. Burada ChatGPT ya da Claude kullanacağım.”\n\nBaşkasının tavsiyesine muhtaç olmadan, kendi gözleminizle bu kararı verebiliyorsanız bu seri amacına ulaşmış demektir.\n\nBu seri için hazırladığım GitHub sayfasının bağlantısını açıklamaya bırakacağım. Şu an ekranda gördüğünüz dersin tamamı orada. Sağ üstteki sözlüğü açıp mesela VRAM yazdığınızda hem anlamını görebilirsiniz hem de doğrudan o konuyu anlattığımız yere gidebilirsiniz.\n\nBenim size ilk ders için tek bir tavsiyem var. Şimdiden kendi işinizde kabul etmeyeceğiniz bir hatayı belirleyin. Benim için mesela gerçekte olmayan bir araştırmaya kaynak göstermesi. Sizinki bambaşka bir şey olabilir. Yeni çıkan modelin puanını görmeden bunu bir yere yazın.\n\nBir sonraki videoda şu indirme sayfasından devam edeceğiz. Aynı isimle alt alta duran dosyalardan birini seçip indireceğim. Sonra ilk cevabı alırken ekran kartımın gerçekten çalışıp çalışmadığını beraber kontrol edeceğiz."];
+const terms=[["Lokal model","Çıkarımı kendi cihazında çalışan model.","Ağırlıkları indirirken internet gerekebilir. Yanıtı kendi işlemcin üretebilir."],["LLM","Large Language Model, büyük dil modeli. Metin parçaları arasındaki ilişkileri öğrenir.","Qwen ailesinin burada incelediğimiz üyeleri birer dil modeli."],["Model ailesi","Ortak bir ad altında geliştirilen ilişkili modeller.","Qwen adının altında farklı sürümler ve boyutlar bulunuyor."],["Model kartı","Bir modelin kullanımını, sınırlarını ve değerlendirmelerini anlatan sayfa.","Hugging Face'te önce modelin adını, lisansını ve kullanım notlarını kontrol et."],["Parametre","Eğitim sırasında değeri ayarlanabilen sayısal öğe.","1.5B yaklaşık 1,5 milyar parametre demek. B, İngilizce billion kısaltması."],["Eğitim","Modelin parametrelerini örnekler üzerinden güncelleme süreci.","Bir metindeki sonraki parçaya düşük olasılık verilmesi, öğrenme sinyaline katkı sağlar."],["Ağırlık","Eğitimde öğrenilen sayısal değerlerden biri.","İndirme boyutunun büyük kısmını bu değerler oluşturur."],["Inference","Çıkarım. Hazır modelin yeni bir girdi üzerinde hesap yapması.","Yanıt yazılırken normalde modelin ağırlıkları sabit kalır."],["Base","Temel eğitimden geçmiş model sürümü.","Bir talimatı görünce metni devam ettirmeye çalışabilir."],["Instruct","Talimatları izlemek üzere ayrıca eğitilmiş sürüm.","Qwen2.5-7B-Instruct adının son parçası bu uyarlamayı belirtir."],["Prompt","Modele iletilen istek ve girdiler.","“Yalnızca Türkçe yaz” bir talimat. Uyulup uyulmadığı kontrol edilebilir."],["Halüsinasyon","Dayanağı olmayan bir bilginin doğruymuş gibi üretilmesi.","Var olmayan bir araştırmaya kaynak göstermek buna örnek."],["Context","Bağlam. Modelin yanıt üretirken erişebildiği bilgi.","Uygulama önceki yazışmaların yalnızca bir kısmını gönderebilir."],["Token","Modelin işlediği dizideki bir birim.","Bir kelime birkaç token olabilir. Noktalama da yer tutabilir."],["Tokenizer","Metni tokenlara ve bunların sayısal kimliklerine çeviren araç.","Aynı Türkçe metnin token sayısı modele göre değişebilir."],["Context window","Bağlam penceresi. Bir seferde kullanılabilecek token kapasitesi.","8.192 tokenlık bir pencerede 6.144 token girdi varsa en fazla 2.048 token yer kalır."],["Quantization","Kuantizasyon. Ağırlıkları daha düşük sayısal hassasiyetle temsil etme.","Bellek ihtiyacı azalabilir. Sonucun kalitesini ayrıca kontrol et."],["Bit","İki değer alabilen bilgi birimi. Sekiz bit bir bayt eder.","Ağırlık başına bit sayısı küçüldükçe ham depolama ihtiyacı düşer."],["Q4 / Q8","Yaklaşık dört veya sekiz bit kullanan sıkıştırma aileleri.","Bazı katmanlar farklı hassasiyet kullanır. Dosya boyutu tam yarıya inmeyebilir."],["GGUF","Ağırlıkları ve model hakkındaki bilgileri saklayabilen dosya biçimi.","Aynı model farklı quantization seçenekleriyle GGUF olarak sunulabilir."],["CPU","Merkezî işlem birimi. Genel amaçlı hesapları yürütür.","Ayrı ekran kartı olmadan da uygun modeller çalışabilir."],["GPU","Grafik işlem birimi. Çok sayıda benzer işlemi paralel yürütebilir.","Yazılımın ve sürücünün kartı destekleyip desteklemediğini kontrol et."],["RAM","Çalışan programların kullandığı sistem belleği.","CPU üzerinde çalışan modelin ağırlıkları burada yer kaplayabilir."],["VRAM","Ayrık ekran kartının kendi belleği.","4 GB VRAM'in bir kısmını ekran ve diğer uygulamalar kullanabilir."],["KV cache","Önceki tokenların bazı ara hesaplarını saklayan önbellek.","Konuşma uzadıkça gerekli alan artabilir."],["Offload","Modelin bazı katmanlarını veya işlemlerini başka bir işlemciye aktarma.","Bir kısım GPU'da, geri kalanı CPU'da çalışabilir."],["Açık ağırlık","Modelin öğrenilmiş ağırlıklarına erişilebilmesi.","İndirme izni ile yeniden dağıtma koşulları ayrı incelenir."],["Model revizyonu","Dosyaların belirli bir zamanda kaydedilmiş sürümü.","Eski bir sonucu tekrarlamak için model adının yanında revizyonu sakla."],["Benchmark","Koşulları ve puanlama yöntemi belirli karşılaştırma testi.","Hangi beceri ölçülüyor? Sonuç hangi çalışma ayarlarında alınmış?"],["MMLU","Birçok alandaki bilgiyi çoktan seçmeli sorularla ölçen test.","Stanford karşılaştırmasındaki ortak sınır yüzde 60'ın üzeri."],["Talimat takibi","Yanıtın istenen dil, biçim ve içerik kurallarına uyması.","Akıcı bir metin istenen bölüm sayısını veya dili tutturamayabilir."],["Regresyon","Daha önce çalışan bir davranışın yeni sürümde bozulması.","Aynı kontrol listesini saklamak, sürüm farkını görmeyi kolaylaştırır."],["Bulut modeli","Çıkarımı uzak bir makinede yapılan model.","Arayüzün kendi bilgisayarında açık olması işlemin nerede olduğunu göstermez."],["Notebook","Açıklama, kod ve çıktıları hücreler hâlinde birleştiren defter.","Colab ve Kaggle aynı ipynb dosyasını açabilir."],["Runtime","Çalışma zamanı. Kodu o anda yürüten ortam.","Defterin kayıtlı olsa da önceki makine kapanmış olabilir."],["Kota","Hesap için belirlenen kullanım sınırı.","Ücretsiz GPU süresi ile belirli bir kartın o anda boş olması ayrı konular."],["Pod","Runpod'da ayrılan hesaplama ortamı.","Bir GPU seçip çalıştığın süre boyunca o kaynağı ayırabilirsin."],["Serverless","Sunucuların açılıp kapanmasını platformun yönettiği çalışma biçimi.","Modal Functions ile kodu ihtiyaç anında uzaktan çağırabilirsin."],["Soğuk başlangıç","Hazır ortam olmadığında ilk isteğin kurulum ve yüklemeyi beklemesi.","İlk yanıt ile hemen sonraki yanıtın süresi farklı olabilir."],["Lisans","Modeli kullanma, değiştirme ve dağıtma koşullarını belirleyen metin.","Aynı ailede 1.5B ve 3B sürümlerinin lisansları farklı olabilir."],["Açık kaynak","Kullanma, inceleme, değiştirme ve paylaşma özgürlüklerini kapsayan yaklaşım.","Yapay zekâ için OSI tanımı gerekli kod ve eğitim verisi bilgilerini de kapsar."],["Embedding","Metin gibi bir girdinin sayısal vektörle temsili.","Benzer anlamdaki iki ifadenin vektörleri yakın olabilir."],["Retrieval","Bir soruyla ilgili kayıtları veya metin parçalarını bulma.","Yanlış sürümün belgesini bulduysan yanıtı üretmeden sorunu fark edebilirsin."],["RAG","Retrieval-Augmented Generation. Bulunan bilgiyi bağlama ekleyerek yanıt üretme.","Belge arşivini güncellemek için modeli yeniden eğitmen gerekmeyebilir."],["API","İki yazılımın nasıl istek ve yanıt alışverişi yapacağını belirleyen arayüz.","Uygulama kendi bilgisayarındaki bir servise de API üzerinden erişebilir."],["Tool calling","Araç çağrısı. Modelin bir fonksiyon ve girdiler önermesi.","Uygulama isteği kontrol eder ve çalıştırıp çalıştırmayacağına karar verir."],["Ajan","Bir hedef için sonuçlara bakıp sonraki adımı seçebilen sistem.","Belge bulunmadığında farklı bir arama yapmayı seçebilir."],["Fine-tuning","İnce ayar. Hazır modeli ek eğitimle belirli bir davranışa uyarlama.","Eğitimle parametreler değişebilir. Bağlama bir belge eklemek farklıdır."],["IFEval","Doğrulanabilir talimatların izlenmesini ölçen değerlendirme.","Qwen3 raporunun 18. tablosundaki strict prompt satırında 8B önde."],["ZebraLogic","Kısıtlar arasındaki ilişkileri kullanarak mantık bulmacaları çözmeyi ölçen test.","Aynı tablodaki bu satırda 4B daha yüksek puan almış."]];
+const seriesTerms=[[1, "Lokal model", "Yanıtı kendi cihazında üreten model. İndirme için ağ gerekebilir.", "Uygulama 1"], [2, "Bulut modeli", "Hesap uzak sunucuda yapılır. Aynı uygulama iki türü de sunabilir.", "Uygulama 1"], [3, "LLM", "Metni token dizisi olarak işleyen büyük dil modeli.", "Uygulama 1"], [4, "Ollama", "Modeli indiren, çalıştıran ve uygulamalara sunan yazılım.", "Uygulama 1"], [5, "Ağırlık", "Eğitim sırasında öğrenilen sayısal değer.", "Uygulama 1"], [6, "Inference", "Eğitilmiş modeli yeni bir girdide çalıştırma.", "Uygulama 1"], [7, "Prompt", "Modele verilen istek ve beraberindeki bilgi.", "Uygulama 1"], [8, "Token", "Metnin işlendiği birim. Bir Türkçe kelime birkaç parçaya ayrılabilir.", "Uygulama 1"], [9, "Tokenizer", "Metni modelin token kimliklerine dönüştüren araç.", "Uygulama 1"], [10, "Context", "Bir yanıt için modele sunulan içerik. Önceki mesajlar da yer kaplar.", "Uygulama 1"], [11, "Parametre / B", "Öğrenilen değerlerden biri. 3B yaklaşık üç milyar parametre demek.", "Uygulama 2"], [12, "Base", "Temel eğitimi tamamlanmış model. Sohbet talimatlarına özel uyarlama görmemiş olabilir.", "Uygulama 2"], [13, "Instruct", "Talimat izlemeye uyarlanmış model.", "Uygulama 2"], [14, "Model kartı", "Kullanım, dil, sınırlar ve lisans gibi bilgilerin yer aldığı açıklama.", "Uygulama 2"], [15, "Açık ağırlık", "Ağırlıkları edinip çalıştırabilirsin. Lisans koşullarını ayrıca oku.", "Uygulama 2"], [16, "Açık kaynak", "Kaynağın incelenmesi, değiştirilmesi ve paylaşılmasıyla ilgili özgürlükler içerir. Ağırlık erişimi tek başına yeterli ölçüt olmaz.", "Uygulama 2"], [17, "Hugging Face Hub", "Model dosyalarının ve kartlarının paylaşıldığı platform.", "Uygulama 2"], [18, "GGUF", "Ağırlıkları ve model bilgilerini saklayan dosya biçimi.", "Uygulama 2"], [19, "Quantization", "Sayıları daha az hassas biçimde saklayarak bellek ihtiyacını düşürme. Kalite değişebilir.", "Uygulama 2"], [20, "Q4 / Q8", "Yaklaşık 4 ve 8 bitlik temsil aileleri. Her katman aynı bit sayısını kullanmayabilir.", "Uygulama 2"], [21, "CPU", "Genel amaçlı işlemci. Modeli sistem belleğiyle çalıştırabilir.", "Uygulama 2"], [22, "GPU", "Çok sayıda paralel hesabı üstlenebilen işlemci.", "Uygulama 2"], [23, "RAM", "Çalışan programların kullandığı sistem belleği.", "Uygulama 2"], [24, "VRAM", "Ayrık ekran kartının kendi belleği.", "Uygulama 2"], [25, "Birleşik bellek", "CPU ve GPU'nun aynı bellek havuzunu paylaştığı mimari.", "Uygulama 2"], [26, "Offload", "Bazı hesapların veya model katmanlarının başka işlemciye aktarılması.", "Uygulama 2"], [27, "Context window", "Tek seferde ele alınabilen token sınırı. Cevap için de pay bırak.", "Uygulama 2"], [28, "KV cache", "Önceki tokenların bazı ara hesaplarını saklar. Uzun konuşmada bellek maliyeti artabilir.", "Uygulama 2"], [29, "MoE", "Her token için uzman alt ağların bir kısmını etkinleştiren mimari. Toplam ve aktif parametre sayıları farklıdır.", "Uygulama 2"], [30, "Etiket / tag", "Modelin seçilen varyantını belirtir. Aynı etiket güncellenebileceği için ID de kaydet.", "Uygulama 2"], [31, "Halüsinasyon", "Örneğin defteri görmeden boş yer olduğunu söylemek gibi dayanaksız üretim.", "Uygulama 3"], [32, "System prompt", "Uygulamanın modele verdiği genel davranış talimatı.", "Uygulama 3"], [33, "Temperature", "Örneklemede seçimlerin dağılımını etkiler. Düşük değer doğruluk garantisi vermez.", "Uygulama 3"], [34, "Chunk", "Arama için ayrılmış metin parçası. Burada tek tarife satırı.", "Uygulama 3"], [35, "Embedding", "Metni anlam benzerliği gibi ilişkileri yansıtan bir sayı dizisiyle temsil etme.", "Uygulama 3"], [36, "Kosinüs benzerliği", "İki vektörün yön yakınlığı. Belgenin güncelliğini ölçmez.", "Uygulama 3"], [37, "Vektör dizini", "Benzer vektörleri aramayı kolaylaştıran veri yapısı.", "Uygulama 3"], [38, "Retrieval", "Soruya yanıt verebilecek parçaları bulma.", "Uygulama 3"], [39, "RAG", "Bulunan parçaları modele vererek cevap üretme.", "Uygulama 3"], [40, "Fine-tuning", "Ek örneklerle model parametrelerini uyarlama.", "Uygulama 3"], [41, "LoRA", "Büyük ağırlıkların çoğunu sabit tutup küçük ek matrisleri eğitme yöntemi.", "Uygulama 3"], [42, "Atıf", "Bir iddianın dayandığı satıra işaret. Satırı açıp doğrula.", "Uygulama 3"], [43, "API", "Programların konuşma kuralları. Örnekte sohbet isteği gönderiyoruz.", "Uygulama 4"], [44, "Localhost", "Kendi bilgisayarını gösteren ağ adı. Arkadaki servis dışarı bağlanabilir.", "Uygulama 4"], [45, "JSON", "Alan ve değerlerle veri aktarmaya yarayan metin biçimi.", "Uygulama 4"], [46, "Şema", "Hangi alanların hangi türde olacağını tarif eder.", "Uygulama 4"], [47, "Tool calling", "Model bir araç ve girdiler önerir. Uygulama kontrol eder ve çalıştırabilir.", "Uygulama 4"], [48, "Argüman", "Fonksiyona verilen değer. Örneğin kişi sayısı 6.", "Uygulama 4"], [49, "İş akışı", "Uygulamanın önceden belirlediği işlem sırası.", "Uygulama 4"], [50, "Ajan", "Hedef için sonraki adımı seçip sonuçlara göre devam edebilen sistem.", "Uygulama 4"], [51, "TTFT", "İlk tokena kadar geçen süre. Örnekte kullanıcıya görünen ilk metin parçasını ölçüyoruz.", "Uygulama 5"], [52, "tok/sn", "Üretilen token sayısının üretim süresine bölümü.", "Uygulama 5"], [53, "Soğuk başlangıç", "Modelin belleğe yüklenmesini de içeren ilk çalışma.", "Uygulama 5"], [54, "Sıcak çalışma", "Model bellekteyken yapılan istek.", "Uygulama 5"], [55, "Benchmark", "Koşulları ve puanlaması tanımlı karşılaştırma testi.", "Uygulama 5"], [56, "Regresyon", "Önceden geçen bir görevin değişiklikten sonra bozulması.", "Uygulama 5"], [57, "Self-hosting", "Modelin çalıştığı yazılımı sen işletirsin. Makineyi kiralayabilirsin.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [58, "Yönetilen API", "Hazır bir modele istek gönderirsin. Sunum altyapısını sağlayıcı işletir.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [59, "Notebook", "Açıklama, kod ve sonuçları hücreler hâlinde bir arada tutan defter.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [60, "Runtime", "Kodu o an çalıştıran ortam. Defter dosyasından ayrı bir ömrü olabilir.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [61, "Kernel", "Defterdeki komutları işleyen ve değişkenleri bellekte tutan süreç.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [62, "Accelerator", "Belirli hesapları hızlandıran GPU veya TPU gibi donanım.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [63, "CUDA", "NVIDIA GPU üzerinde hesap çalıştırmaya yarayan platform. Örnek defter bunu kullanır.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [64, "Kota", "Hesaba tanınan kullanım sınırı. Kaynağın her an hazır olacağını göstermez.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [65, "Pod", "Bu derste Runpod üzerinden ayırdığın hesaplama ortamı.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [66, "Image", "Çalışma ortamını oluşturan yazılım ve bağımlılıkların başlangıç kalıbı.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [67, "Container", "Image üzerinden başlatılmış, yalıtılmış çalışma ortamı.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [68, "Volume", "Dosya tutmak için bağlanan depolama alanı. Ömrü türüne göre değişir.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [69, "Serverless", "Sunucuları sağlayıcı yönetir. Sen çağrılacak işi ve ihtiyaçlarını tanımlarsın.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [70, "Scale to zero", "İş yokken çalışan örnek sayısının sıfıra inebilmesi. Diğer kaynaklar ücretli kalabilir.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [71, "Endpoint", "Bir uygulamanın istek kabul ettiği adres. Yerel de uzak da olabilir.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"], [72, "Model revizyonu", "Aynı adla yayımlanmış model dosyalarının belirli bir sürümü.", "Uygulama 1 ek sözlüğü · Model nerede çalışır?"]];
+const titles=['Lokal modeller','Nereden başlamalı?','Model adını okuyalım','Temel model mi, sohbet mi?','Bağlam ne kadar geniş?','Dosya neden küçülüyor?','Bellek nerede?','Model belleğe sığar mı?','Küçük modellerin gelişimi','Kod nerede çalışıyor?','GPU kiralamak','Belgelerle çalışma','Model nasıl iş yapar?','Tabloyu okuyalım'];
+const starts=[0,1,5,9,13,17,21,25,29,33,37,42,45,49,51];
+const get=id=>document.getElementById(id), pop=get('pop'), calcPop=get('calcPop'), query=get('search'), pad=n=>String(n).padStart(2,'0'), fmt=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2});
+let page=0,term=0,mode=false,glossaryScope='lesson',bits=8,params=7,size=1.5,used=6144,show=false;
+const qwen='https://huggingface.co/Qwen/Qwen2.5-',paper='https://arxiv.org/html/2505.09388v1#S4.T18';
+const ref=(url,name)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+' ↗</a>';
+const links=[[],[['https://ollama.com/','Ollama'],['https://lmstudio.ai/','LM Studio'],[qwen+'1.5B-Instruct','Model kartı']],[[qwen+'1.5B-Instruct','1.5B'],[qwen+'7B-Instruct','7B']],[['https://www.cs.cmu.edu/~csd-phd-blog/2026/model-self-identification/','Carnegie Mellon · Şekil 1']],[[qwen+'7B-Instruct','Bağlam ayarı']],[['https://huggingface.co/docs/hub/gguf','GGUF']], [['https://docs.ollama.com/gpu','Donanım desteği']],[['https://docs.ollama.com/faq','Ollama SSS']],[['https://hai.stanford.edu/assets/files/hai_ai_index_report_2025.pdf#page=16','Stanford 2025'],['https://epoch.ai/data-insights/consumer-gpu-model-gap','Epoch AI']], [['https://research.google.com/colaboratory/faq.html','Colab'],['https://www.kaggle.com/docs/efficient-gpu-usage','Kaggle']],[['https://docs.runpod.io/pods/pricing','Runpod'],['https://modal.com/pricing','Modal'],[qwen+'3B-Instruct','3B lisansı']],[['https://docs.ollama.com/api/embed','Embedding']],[['https://docs.ollama.com/capabilities/tool-calling','Araç çağrısı']],[[paper,'Qwen3 teknik raporu · Tablo 18']]];
+const row=(a,b,active=false)=>`<div class="row ${active?'hot':''}"><span>${a}</span><strong>${b}</strong></div>`;
+let part=2,env=0,load=0.25,remote=0,stage=0,trial=0,compare=0,lang=0,answer=0,measure=0,delay=0;
+const klass=(n,v)=>n===v?'sel':'';
+const seg=(key,active,items)=>'<div class="seg">'+items.map((t,i)=>`<button aria-pressed="${i===active}" class="${klass(i,active)}" onclick="${key==='compare'?'pick('+(49+i)+')':key+'='+i+';figure()'}">${t}</button>`).join('')+'</div>';
+const meter=(title,score,percent,cold=false)=>`<div class="trackLabel"><span>${title}</span><b>${score}</b></div><div class="track"><i class="${cold?'cold':''}" style="width:${Math.min(100,Math.max(2,percent))}%"></i></div>`;
+const picture=(n,text)=>`<div class="picture sc${n}"><span class="label">${text}</span></div>`;
+const explain=t=>'<div class="explain">'+t+'</div>';
+const flow=(arr,key,active)=>'<div class="flow">'+arr.map((x,i)=>`<button class="${i===active?'chosen':''}" onclick="${key==='compare'?'pick('+(49+i)+')':key+'='+i+';figure()'}">${x}</button>`).join('')+'</div>';
+const svg=(content,w=460,h=154)=>`<svg class="draw" viewBox="0 0 ${w} ${h}" aria-hidden="true" fill="none" stroke-linejoin="round">${content}</svg>`;
+const gold='#d4b66c',pale='#f4ecdd',teal='#71c7bc';
+const caption=(x,y,t,c=gold,size=15)=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" font-family="Consolas,monospace" fill="${c}">${t}</text>`;
+const grid=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function computer(x,y,color){return `<g transform="translate(${x} ${y})" stroke="${color}" stroke-width="2.6"><rect x="0" y="0" width="86" height="55" rx="4" fill="#191916"/><path d="M-9 62H95L87 69H0Z"/><path d="M18 15l10 9-10 9m14 1h17" stroke-width="3"/></g>`}
+function server(x,y,c){return `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2">${grid(3,i=>`<rect x="0" y="${i*25}" width="84" height="21" rx="3" fill="#191916"/><circle cx="11" cy="${i*25+10}" r="2.5" fill="${c}"/><path d="M48 ${i*25+10}h24"/>`)}</g>`}
+const route=away=>svg(computer(40,28,gold)+server(330,26,away?teal:'#746f66')+`<path d="M138 61H316" stroke="${away?teal:'#726b5d'}" stroke-dasharray="6 6" stroke-width="2"/><g transform="translate(${away?303:95} 61)" fill="${away?teal:gold}"><path d="M0 -7 12 0 0 7Z"/></g>`+caption(83,127,'Cihazım')+caption(371,127,'Sunucu',away?teal:'#a69f90')+caption(227,44,away?'Ağ üzerinden':'Yerel',away?teal:gold));
+function memoryCard(c,x,label,hot){
+return `<g transform="translate(${x} 17)" stroke="${c}" stroke-width="2"><rect width="163" height="93" rx="6" fill="${hot?'#403828':'#191916'}"/>${grid(4,i=>`<rect x="${12+i*36}" y="14" rx="3" width="30" height="51" fill="#191916"/>`)}${grid(24,i=>`<path d="M${12+i*6} 79v13" stroke-width="3"/>`)}${caption(81,121,label,c)}</g>`}
+function graph(labels,nums,colors){
+return svg(grid(2,i=>`<rect x="126" y="${20+66*i}" width="286" height="22" rx="3" fill="#ffffff12"/><rect x="126" y="${20+66*i}" width="${Math.max(3,nums[i]*2.86)}" height="22" rx="3" fill="${colors[i]}"/>`+caption(58,37+i*66,labels[i],pale)+caption(439,37+i*66,fmt(nums[i]),colors[i],14)),472,127)}
+function hardware(){
+const extra=3.5+load,cap=4;
+return '<div class="big">'+fmt(extra)+' GB</div>'+meter('4 GB VRAM',extra>cap?'Sınır aşıldı':fmt(cap-extra)+' GB kaldı',100*extra/cap,extra<=cap)+'<label for="extra">Önbellek ve diğer kullanımlar · <b>'+fmt(load)+' GB</b></label><input id="extra" type="range" min="0" max="1.5" step=".125" value="'+load+'" oninput="changeLoad(this)"><div class="fine">Örnek bütçe · 3,5 GB ham ağırlık + ek alan. Gerçek donanım ölçümü içermez.</div><button class="btn calcTrigger" onclick="openCalcWith(7,\'q4_0\',4,4,load)">Kendi ekran kartınla hesapla →</button>'}
+function changeLoad(el){load=+el.value;let n=3.5+load;get('fig').querySelector('.big').textContent=fmt(n)+' GB';get('fig').querySelector('label b').textContent=fmt(load)+' GB';get('fig').querySelector('.trackLabel b').textContent=n>4?'Sınır aşıldı':fmt(4-n)+' GB kaldı';let m=get('fig').querySelector('.track i');m.style.width=Math.min(100,n*25)+'%';m.className=n>4?'':'cold'}
+function bench(open){
+if(!open)return '<h3>Qwen3 · Tablo 18</h3><p class="fine">Düşünme modu kapalı · IFEval için strict prompt ölçütü</p><table class="scores" aria-label="Qwen3 karşılaştırması"><thead><tr><th>Test</th><th>4B</th><th>8B</th></tr></thead><tbody>'+['IFEval','ZebraLogic'].map((test,i)=>`<tr class="${compare===i?'focus':''}"><th><button onclick="compare=${i};figure()" aria-pressed="${compare===i}">${test}</button></th><td>${i?'35,2':'81,2'}</td><td>${i?'26,7':'83,0'}</td></tr>`).join('')+'</tbody></table>'+graph(['4B','8B'],compare?[35.2,26.7]:[81.2,83],[gold,teal])+'<p>Testi değiştirince sıralama korunuyor mu?</p>';
+let scores=compare===0?[81.2,83]:[35.2,26.7];
+return '<h3>Qwen3 · 4B ve 8B</h3><div class="fine">Düşünme modu kapalı · Tablo 18</div>'+seg('compare',compare,['IFEval','ZebraLogic'])+graph(['4B','8B'],scores,[gold,teal])+(open?explain(compare?'Mantık bulmacalarında 4B, 8,5 puan önde.':'Talimat takibinde 8B, 1,8 puan önde.'):'<p>Testi değiştirince sıralama korunuyor mu?</p>')+'<div class="fine">Kaynak · Qwen ekibi. IFEval için strict prompt ölçütü.</div>'
+}
+function demo(){
+let a=term-starts[page],label='',body='',pic=0;
+switch(page){
+case 1: label='İşlem nerede yapılıyor?';body=seg('env',env,['Kendi cihazım','Uzak sunucu'])+route(env)+row('Arayüz','Bilgisayarım')+row('Çıkarım',env?'Uzak makine':'Bilgisayarım',true)+explain(env?'Uygulama isteği sunucuya iletir.':'Ollama veya LM Studio ile ağırlıklar yerelde çalışabilir.');break;
+case 2:label='Etiketi adım adım oku';body='<div class="tagline">'+['Qwen','2.5',size+'B','Instruct'].map((x,i)=>`<button class="${part===i?'chosen':''}" onclick="part=${i};figure()">${x}</button>`).join('')+'</div>'+explain(['Qwen model ailesinin adı.','2.5 bu ailedeki sürümü gösterir.',fmt(size)+' milyar parametre. B, İngilizce billion kelimesinden gelir.','Instruct, talimat izlemeye uyarlanmış sürüm.'][part])+'<div class="amount"><div><div class="big">'+fmt(size)+'B</div><div class="chips">'+[1.5,3,7].map(x=>`<button class="${klass(x,size)}" onclick="size=${x};part=2;figure()">${x}B</button>`).join('')+'</div></div>'+svg(grid(56,i=>`<rect x="${i%8*12}" y="${Math.floor(i/8)*12}" width="9" height="9" rx="1" fill="${i<8*size?gold:'#ffffff19'}"/>`),96,84)+'</div><div class="fine">Her dolu kare yaklaşık 125 milyon parametreyi temsil eder.</div>';break;
+case 3:if(term<11){label='Model sürümleri';pic=1;body=seg('trial',trial,['Base','Instruct'])+explain(trial?'Talimatı izlemek için ek eğitim görmüştür.':'Bir metnin devamını tahmin eden temel sürümdür.')+row('Aile','Qwen2.5')+row('Sürüm',trial?'7B-Instruct':'7B',true)}
+else{label='CMU · Kimlik araştırması';body='<h3>“Seni kim üretti?”</h3><p>Kendisini Claude olarak tanıtan yanıtların oranı</p>'+meter('Ek eğitim öncesi','%1’den az',.9)+meter('Ek eğitim sonrası','%40,3',40.3,true)+'<div class="fine">Qwen3.5-397B-A17B · Sonnet 4 kaynaklı 1.000 örnek. Tek yanıt eğitim verisinin kaynağını kanıtlamaz.</div>'}break;
+case 4:label='Bağlam hesabı';body='<h3>8.192 token</h3><div class="meter" id="meter"></div><label for="amount">Girdi miktarı</label><input id="amount" type="range" min="0" max="8192" step="512" value="'+used+'" oninput="used=+this.value;budget()"><div id="counts"></div><div class="fine">Örnek hesap. Talimatlar ve eski mesajlar da yer kaplar. Qwen2.5-7B, 128K destekler. Başlangıç ayarı 32.768.</div><button class="btn calcTrigger" onclick="openCalc(\'token\')">Kendi metninle token bütçesi hesapla →</button>';break;
+case 5:if(term===20){label='Dosya biçimi';pic=5;body='<div class="chipbox">model-7B-Q4_K_M<b>.gguf</b></div>'+row('7B','Parametre sayısı')+row('Q4_K_M','Kuantizasyon')+row('.gguf','Dosya biçimi',true)+'<button class="btn calcTrigger" onclick="openCalcWith(7,\'q4_k_m\',4,8,0.5)">Ayrıntılı VRAM hesaplayıcıyı aç →</button>';break}
+label='Ham ağırlık hesabı';body='<div class="big">≈ '+fmt(params*bits/8)+' GB</div>'+[ [1.5,3,7,8],[4,8,16]].map((arr,i)=>'<div class="chips">'+arr.map(x=>`<button class="${x===(i?bits:params)?'sel':''}" onclick="${i?'bits':'params'}=${x};figure()">${fmt(x)}${i?' bit':'B'}</button>`).join('')+'</div>').join('')+meter(fmt(params)+' milyar × '+bits+' bit ÷ 8','16 GB',100*params*bits/128)+'<div class="fine">Ondalık GB. Ek veriler, KV cache ve çalışma alanı hariç.</div><button class="btn calcTrigger" onclick="openCalcWith(params,bits===4?\'q4_0\':bits===8?\'q8_0\':\'fp16\',4,8,0.5)">Kendi ekran kartınla hesapla →</button>';break;
+case 6:label='Bellek ve işlemci';body=seg('measure',measure,['CPU','GPU'])+svg(memoryCard(measure?'#827c72':gold,37,'RAM',!measure)+memoryCard(measure?teal:'#827c72',258,'VRAM',measure))+row('Hesaplayan',measure?'Grafik işlemcisi':'Ana işlemci')+row('Kullanılan bellek',measure?'VRAM':'RAM',true)+'<div class="fine">Ayrık GPU örneği. Karma kullanımda her iki bellek de devrededir.</div>';break;
+case 7:label='Örnek bellek bütçesi';body=hardware();if(term===27){label='Açık ağırlık';pic=3;body=row('İndirilebilir','Model ağırlıkları')+row('Ayrıca kontrol et','Lisans')+explain('Eğitim verileri ve eğitim kodu ayrıca paylaşılmamış olabilir.')}if(term===28){label='Sürüm kontrolü';pic=3;body=row('Sabit tut','Model revizyonu')+row('Kaydet','Ayarlar ve test')+row('Karşılaştır','Eski ve yeni sonuç')}break;
+case 8:label='MMLU · %60 üzeri';if(term>=31){pic=4;label='Model nerede zorlanıyor?';body=row('Dil','Türkçe korunuyor mu?')+row('Biçim','Tüm kurallar yerinde mi?')+row('Kaynak','İddia doğrulanıyor mu?')}
+else{body='<h3>Aynı eşik, farklı boyut</h3>'+seg('lang',lang,['2022','2024'])+'<div class="big">'+(lang?'3,8B':'540B')+'</div>'+meter(lang?'Phi-3-mini':'PaLM',lang?'3,8 / 540':'540 / 540',lang ? .704 : 100,lang)+'<p>Aynı eşiği geçmek, bütün görevlerde aynı performans demek değil.</p><div class="fine">Epoch AI · Ağustos 2025 · Üst düzey tek kartta seçili testlerde 6–12 ay fark.</div>'}break;
+case 9:label='Uzaktaki bilgisayar';body=seg('remote',remote,['Defter','Çalışma zamanı'])+route(true)+row('Defter dosyası','Kayıtlı .ipynb',!remote)+row('GPU oturumu','Geçici',remote)+explain(remote?'Oturum bitince bellekteki model kapanır.':'Colab ve Kaggle aynı defteri açabilir.');break;
+case 10:if(term<40){label='Kiralama seçenekleri';pic=9;body=seg('delay',delay,['RunPod · Pod','Modal · Functions'])+explain(delay?'İş çağrılınca bir ortam açılabilir. Bu hazırlık ilk yanıtı geciktirebilir.':'Makineyi kendin ayırırsın. Durdurduğunda saklanan diskin ücretini kontrol et.')+row('Kontrol et',delay?'Soğuk başlangıç':'Açık süre ve disk',true)}else{label='Qwen2.5 · Lisans';body='<h3>Aynı aile, iki lisans</h3>'+row('1.5B Instruct','Apache 2.0')+row('3B Instruct','Qwen Research',true)+explain('Dağıtım koşullarını her sürüm için kendi model kartından kontrol et.')}break;
+case 11:label='Belgeden cevaba';pic=5;body=flow(['Vektör','Arama','Yanıt'],'stage',stage)+explain(['“Ekran kartım yetmiyor” ifadesi bir sayı dizisine çevrilir.','Benzerlik araması “VRAM ihtiyacı” belgesini bulabilir.','Yanıt için bulunan parça kullanılır. Kaynağın doğru sürüme ait olduğunu denetle.'][stage]);break;
+case 12:if(term===48){label='İnce ayar';pic=3;body=row('Başlangıç','Eğitilmiş model')+row('Ek eğitim','Seçilmiş örnekler')+row('Sonuç','Yeni ağırlıklar veya adaptör',true)+explain('Bir aracı çağırmak o anda modelin ağırlıklarını değiştirmez.');break}label='İşlem sırası';pic=11;body=flow(['İstek','Kontrol','Sonuç'],'answer',answer)+explain(['Model boş belleği sorgulayan aracı önerebilir.','Uygulama yetkiyi ve girdileri denetler.','İzin varsa araç belleği ölçer. Ajan sonraki adıma karar verebilir.'][answer])+'<p class="fine">İnce ayar, ayrı bir eğitim adımıdır.</p>';break;
+case 13:label='Araştırma sonuçları';body=bench(true);break;
+}
+return (pic?picture(pic,label):'<div class="label">'+label+'</div>')+body+'<div class="src">'+links[page].map(x=>ref(...x)).join('')+'</div>'}
+
+function budget(){get('meter').innerHTML=Array.from({length:16},(_,i)=>'<i class="'+(512*i>=used?'open':'')+'"></i>').join('');get('counts').innerHTML=row('Kullanılan',fmt(used))+row('Cevap için en fazla',fmt(8192-used),true)}
+function figure(){if(!page){go(0);return}get('fig').innerHTML=demo();if(page===4)budget()}
+const miniature=n=>{
+const pics=[9,1,0,3,0,0,0,3,4,9,0,5,11,0];
+if(pics[n])return 'class="sc'+pics[n]+'"';
+return ''};
+function tiny(n){
+const pics=[9,1,0,3,0,0,0,3,4,9,0,5,11,0];
+if(pics[n])return '';
+const art={2:caption(50,38,'1.5B',gold,25),4:grid(8,i=>`<rect x="${9+i*10.5}" y="16" height="23" width="8" fill="${i<6?gold:teal}"/>`),5:grid(7,i=>`<rect x="${12+i*11}" y="${45-i*4}" height="${11+i*4}" width="8" fill="${i<4?gold:'#ffffff26'}"/>`),6:`<rect x="13" y="15" width="32" height="32" rx="4" stroke="${gold}" stroke-width="3"/><rect x="55" y="15" width="32" height="32" rx="4" stroke="${teal}" stroke-width="3"/>`,7:`<rect x="14" y="23" width="72" height="16" rx="4" stroke="${gold}" stroke-width="2.5"/><rect x="18" y="27" width="46" height="8" rx="2" fill="${teal}"/>`,10:grid(3,i=>`<rect x="18" y="${12+i*15}" width="64" height="10" rx="2" fill="${i===1?teal:gold}" opacity="${1-i*.25}"/>`),13:`<rect x="14" y="18" width="58" height="10" rx="2" fill="${gold}"/><rect x="14" y="34" width="42" height="10" rx="2" fill="${teal}"/>`};
+return '<svg viewBox="0 0 100 62">'+art[n]+'</svg>'}
+function go(i,t,hash=true){
+page=Math.min(13,Math.max(0,i));term=t||starts[page];if(pop.open)pop.close();if(calcPop.open)calcPop.close();
+if(page===13)compare=term-49;
+if(page===8&&term<31)lang=term-29;
+if(page===6)measure=(term-21)%2;
+if(page===11)stage=term-42;
+if(page===12)answer=Math.min(2,term-45);
+if(page===10)delay=term>37?1:0;
+if(page===3)trial=term===9?0:1;
+if(page===9)remote=term>=35?1:0;
+if(page===1)env=0;
+get('view').innerHTML=page===0?`<article class="cover ${show?'tableOpen':''}"><div class="heroArt sc9" role="img" aria-label="Kova sunucu koridorunda model notlarını inceliyor"></div><div><div class="kicker">Sıfırdan yapay zekâ · Ders 01</div><h1>Lokal<br><em>modeller</em></h1><p class="intro">Aynı bilgisayarla daha fazlasını yapabilmek. Model seçiminden ilk teste kadar 50 kavram, canlı sözlük ve VRAM hesaplayıcı.</p><div class="start flex"><button class="btn primary" onclick="go(1)">Derse başla <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button class="btn calcBtn" onclick="openCalc('vram')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2M8 18h8"/></svg>VRAM Hesaplayıcı</button><button class="btn" onclick="panel(true)"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M12 5Q6 2 2 4v15q4-2 10 1 6-3 10-1V4q-5-2-10 1v15"/></svg>Sözlük</button><button class="btn" onclick="show=!show;go(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 17V9m6 8V4m6 13v-5"/></svg>${show?'Kapağa dön':'Tabloyu aç'}</button></div></div>${show?'<div class="fig">'+bench(false)+'<div class="src">'+ref(paper,'Qwen3 teknik raporu')+'</div></div>':''}</article>`:`<article><section><div class="kicker">Kavram ${pad(starts[page])} – ${pad(starts[page+1]-1)}</div><h2>${titles[page]}</h2>${terms.slice(starts[page]-1,starts[page+1]-1).map(([name,d,ex],k)=>{const n=starts[page]+k,on=term===n;return `<div class="term ${on?'on':''}"><button aria-expanded="${on}" onclick="go(page,${n})"><span class="index">${pad(n)}</span>${name}<span>${on?'−':'+'}</span></button>${on?'<div class="def"><p>'+d+'</p><p>'+ex+'</p></div>':''}</div>`}).join('')}</section><aside class="fig" id="fig"></aside></article>`;
+if(page)figure();
+get('no').textContent=pad(page+1);
+get('rail').innerHTML=titles.map((name,k)=>`<button class="${k===page?'now ':''}${miniature(k).split('"')[1]||''}" data-num="${pad(k+1)}" data-name="${name}" aria-label="${name}" ${k===page?'aria-current="step"':''} onclick="go(${k})">${tiny(k)}</button>`).join('');
+get('prev').disabled=!page;get('next').disabled=page===13;
+window.scrollTo(0,0);if(hash)try{history.replaceState(null,'','#'+pad(term))}catch{}}
+function cycle(){
+if(!page){if(show)compare=1-compare;show=true;go(0);return}
+if(page===4){used=used===8192?1024:Math.min(8192,used+1024);figure();return}
+if(page===7&&term<27){load=load>=1.5?0:load+.25;figure();return}
+let items=[...document.querySelectorAll('.fig .seg button,.fig .flow button,.fig .tagline button')];
+if(page===5&&term!==20){bits=bits===4?8:bits===8?16:4;figure();return}
+if(items.length){let i=items.findIndex(x=>x.matches('.chosen,.sel'));items[(i+1)%items.length].click()}else pick(Math.min(50,term+1))}
+
+function move(dir){go(page+dir)}
+function pick(n,hash=true){go(starts.findIndex(x=>x>n)-1,n,hash)}
+const fold=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+function findLessonIdx(name){
+  const f=fold(name);
+  const direct=terms.findIndex(([n])=>fold(n)===f);
+  if(direct>=0)return direct+1;
+  const part=f.split('/')[0].trim();
+  const fuzzy=terms.findIndex(([n])=>fold(n)===part||fold(n).includes(part)||part.includes(fold(n)));
+  return fuzzy>=0?fuzzy+1:0;
+}
+
+function setGlossaryScope(sc){
+  glossaryScope=sc;
+  get('gtLesson').className=sc==='lesson'?'sel':'';
+  get('gtAll').className=sc==='all'?'sel':'';
+  get('pt').textContent=sc==='lesson'?'Ders 1 sözlüğü · 50 kavram':'Seri sözlüğü · 72 kavram';
+  list();
+}
+
+function list(){
+  const key=fold(query.value.trim());
+  const meta=get('glossaryMeta');
+  if(!mode){
+    meta.hidden=true;
+    get('results').innerHTML=titles.map((t,i)=>`<button class="chap" onclick="go(${i})"><span class="index">${pad(i+1)}</span><strong>${t}</strong><small>${i?pad(starts[i])+' / '+pad(starts[i+1]-1):'Kapak'}</small></button>`).join('');
+    pop.scrollTop=0;return;
+  }
+  if(glossaryScope==='lesson'){
+    const rows=terms.map(([n,d,e],i)=>({n,d,e,i})).filter(x=>fold(pad(x.i+1)+' '+x.n+' '+x.d+' '+x.e).includes(key));
+    meta.hidden=false;
+    meta.innerHTML=`<span>${rows.length} / 50 kavram gösteriliyor</span><span>Tıklayınca dersteki yerine gider</span>`;
+    get('results').innerHTML=rows.map(x=>`<button onclick="pick(${x.i+1})"><span class="index">${pad(x.i+1)}</span><strong>${x.n}</strong><small>${x.d}</small></button>`).join('')||'<p style="padding:1em">Eşleşme yok. Başka bir sözcük deneyin veya “Tüm seri · 72 kavram” sekmesine bakın.</p>';
+  }else{
+    const rows=seriesTerms.filter(([num,n,d,g])=>fold(pad(num)+' '+n+' '+d+' '+g).includes(key));
+    meta.hidden=false;
+    meta.innerHTML=`<span>${rows.length} / ${seriesTerms.length} seri kavramı</span><span>Ders 1 terimleri doğrudan konuya atlar</span>`;
+    get('results').innerHTML=rows.map(([num,n,d,g])=>{
+      const idx=findLessonIdx(n);
+      if(idx){
+        return `<button class="seriesRow" onclick="pick(${idx})"><span class="index">${pad(num)}</span><strong>${n}</strong><small>${d}</small><span class="badge jump">Ders 1 →</span></button>`;
+      }
+      return `<div class="seriesRow static"><span class="index">${pad(num)}</span><strong>${n}</strong><small>${d}</small><span class="badge">${g}</span></div>`;
+    }).join('')||'<p style="padding:1em">Eşleşme yok. Başka bir sözcük deneyin.</p>';
+  }
+  pop.scrollTop=0;
+}
+
+function readNote(){
+  get('pt').textContent=titles[page];
+  query.hidden=true;get('glossaryTabs').hidden=true;get('glossaryMeta').hidden=true;
+  get('results').innerHTML='<div style="padding:1.2em 0;max-width:65ch;margin:auto;line-height:1.65;white-space:pre-line" id="words"></div>';
+  get('words').textContent=notes[page];
+  pop.showModal();pop.scrollTop=0;
+}
+
+function panel(b,hash=true){
+  mode=b;
+  if(calcPop.open)calcPop.close();
+  get('glossaryTabs').hidden=!b;
+  if(b){
+    get('gtLesson').className=glossaryScope==='lesson'?'sel':'';
+    get('gtAll').className=glossaryScope==='all'?'sel':'';
+    get('pt').textContent=glossaryScope==='lesson'?'Ders 1 sözlüğü · 50 kavram':'Seri sözlüğü · 72 kavram';
+  }else{
+    get('pt').textContent='İçindekiler';
+  }
+  query.hidden=!b;query.value='';list();pop.showModal();
+  if(b){query.focus();if(hash)try{history.replaceState(null,'','#sozluk')}catch{}}
+}
+pop.addEventListener('close',()=>{if(location.hash.startsWith('#sozluk'))try{history.replaceState(null,'','#'+pad(term))}catch{}});
+query.oninput=list;query.onkeydown=e=>{if(e.key==='Enter')get('results').querySelector('button')?.click()};
+
+/* ---------- HESAPLAYICI ---------- */
+const QUANTS=[
+  {id:'q4_0',label:'Q4_0',bits:4.0,note:'4 bit · ders örneği'},
+  {id:'q4_k_m',label:'Q4_K_M',bits:4.6,note:'~4,6 bit · GGUF önerilen'},
+  {id:'q5_k_m',label:'Q5_K_M',bits:5.5,note:'~5,5 bit · dengeli'},
+  {id:'q6_k',label:'Q6_K',bits:6.6,note:'~6,6 bit · yüksek kalite'},
+  {id:'q8_0',label:'Q8_0',bits:8.0,note:'8 bit · neredeyse kayıpsız'},
+  {id:'fp16',label:'FP16',bits:16.0,note:'16 bit · tam ağırlık'}
+];
+let calcTab='vram';
+const cs={params:7,quant:'q4_0',ctxK:4,vram:4,cpuOnly:false,extra:0.5,tokWin:8192,tokSys:512,tokIn:5632,sampleTxt:''};
+
+function kvEstimateGB(p,ctxK){
+  // GQA-based realistic FP16 KV-cache approximation per 1K tokens
+  const perK = p<=2?0.045 : p<=4.5?0.075 : p<=9?0.11 : p<=16?0.175 : p<=35?0.25 : 0.34;
+  return perK * ctxK;
+}
+
+function openCalc(tab='vram',hash=true){
+  if(pop.open)pop.close();
+  calcTab=tab;
+  get('ctVram').className=tab==='vram'?'sel':'';
+  get('ctToken').className=tab==='token'?'sel':'';
+  renderCalc();
+  if(!calcPop.open)calcPop.showModal();
+  if(hash)try{history.replaceState(null,'','#hesaplayici')}catch{}
+}
+function openCalcWith(p,q,ctxK,vram,extra){
+  cs.params=p;cs.quant=q;cs.ctxK=ctxK;cs.vram=vram;cs.cpuOnly=false;cs.extra=extra;
+  openCalc('vram');
+}
+function closeCalc(){
+  calcPop.close();
+}
+calcPop.addEventListener('close',()=>{if(location.hash.startsWith('#hesaplayici'))try{history.replaceState(null,'','#'+pad(term))}catch{}});
+function setCalcTab(tab){
+  calcTab=tab;
+  get('ctVram').className=tab==='vram'?'sel':'';
+  get('ctToken').className=tab==='token'?'sel':'';
+  renderCalc();
+}
+function applyPreset(p,q,ctxK,vram,cpuOnly,extra){
+  cs.params=p;cs.quant=q;cs.ctxK=ctxK;cs.vram=vram;cs.cpuOnly=cpuOnly;cs.extra=extra;
+  renderCalc();
+}
+function copyCalcLink(btn){
+  const u=new URL(location.href);
+  u.hash=`hesaplayici?p=${cs.params}&q=${cs.quant}&c=${cs.ctxK}&v=${cs.cpuOnly?0:cs.vram}&e=${cs.extra}`;
+  navigator.clipboard?.writeText(u.toString()).then(()=>{
+    const old=btn.textContent;btn.textContent='Link kopyalandı ✓';setTimeout(()=>btn.textContent=old,1800);
+  }).catch(()=>{prompt('Bu linki kopyala:',u.toString())});
+}
+
+function renderCalc(){
+  const root=get('calcBody');
+  if(calcTab==='vram'){
+    const qObj=QUANTS.find(x=>x.id===cs.quant)||QUANTS[0];
+    const weightGB = (cs.params * qObj.bits) / 8;
+    const kvGB = kvEstimateGB(cs.params, cs.ctxK);
+    const sysGB = cs.extra;
+    const totalGB = weightGB + kvGB + sysGB;
+    const cap = cs.vram;
+    const diff = cap - totalGB;
+    let statusClass='ok', statusText='Rahatça VRAM’e sığar', advice='', adviceClass='ok';
+    if(cs.cpuOnly){
+      statusClass='cpu';
+      statusText='CPU + Sistem RAM’i modu';
+      const recRam=Math.ceil((totalGB+4)/4)*4;
+      advice=`Ayrı ekran kartı olmadan bu model sistem RAM’inde çalışabilir. İşletim sistemi için en az 4 GB boş pay bıraktığında önerilen toplam RAM: <strong>${recRam} GB+</strong>. Yanıt hızı GPU’ya göre belirgin biçimde yavaş olur.`;
+      adviceClass='';
+    }else if(diff < 0){
+      statusClass='over';
+      statusText=`VRAM sınırını ${fmt(-diff)} GB aşıyor`;
+      const tips=[];
+      if(cs.ctxK>4)tips.push('bağlamı 4K’ya düşür');
+      if(qObj.bits>4.6)tips.push('Q4_K_M veya Q4_0 dene');
+      if(cs.params>3)tips.push('bir küçük modele (örn. 3B veya 4B) geç');
+      tips.push('kısmi CPU offload kullan ya da Colab / Kaggle / RunPod dene');
+      advice=`Bu ayarlarla modelin tamamı ${fmt(cap)} GB VRAM’e sığmaz. Şunları deneyebilirsin: ${tips.join(', ')}.`;
+      adviceClass='over';
+    }else if(totalGB > cap * 0.88){
+      statusClass='warn';
+      statusText=`Sınıra yakın (${fmt(diff)} GB boş pay)`;
+      advice=`Kâğıt üstünde sığıyor ama boş pay dar. Tarayıcı, ekran kaydı veya uzayan sohbet ek bellek kullanınca taşma (offload) başlayabilir.`;
+      adviceClass='';
+    }else{
+      statusClass='ok';
+      statusText=`Rahatça sığar (${fmt(diff)} GB boş alan)`;
+      advice=`Ağırlıklar, ${cs.ctxK}K bağlam önbelleği ve sistem payıyla birlikte ${fmt(cap)} GB VRAM içinde güvenli aralıkta kalıyor.`;
+      adviceClass='ok';
+    }
+
+    const scaleMax = cs.cpuOnly ? Math.max(totalGB*1.15, 8) : Math.max(cap*1.15, totalGB*1.05);
+    const wPct = Math.min(100, (weightGB/scaleMax)*100);
+    const kvPct = Math.min(100-wPct, (kvGB/scaleMax)*100);
+    const sPct = Math.min(100-wPct-kvPct, (sysGB/scaleMax)*100);
+    const capPct = cs.cpuOnly ? 0 : Math.min(98, (cap/scaleMax)*100);
+
+    root.innerHTML=`
+      <div class="presets">
+        <button onclick="applyPreset(7,'q4_0',4,4,false,0.5)">Videodaki örnek (7B · Q4 · 4 GB)</button>
+        <button onclick="applyPreset(8,'q4_k_m',8,8,false,0.6)">8 GB Kart (8B · Q4_K_M)</button>
+        <button onclick="applyPreset(14,'q4_k_m',8,12,false,0.6)">12 GB Kart (14B · Q4_K_M)</button>
+        <button onclick="applyPreset(14,'q4_k_m',16,16,false,0.6)">16 GB Kart / Mac</button>
+        <button onclick="applyPreset(32,'q4_k_m',8,24,false,0.8)">24 GB Kart (32B · Q4_K_M)</button>
+        <button onclick="applyPreset(7,'q4_k_m',4,16,true,0.5)">GPU yok (Yalnız RAM)</button>
+      </div>
+      <div class="calcGrid">
+        <div>
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label for="cParams">1 · Model Parametresi</label><b>${fmt(cs.params)}B (${fmt(cs.params)} milyar)</b></div>
+            <div class="chips">${[1.5,3,4,7,8,14,32,70].map(x=>`<button class="${cs.params===x?'sel':''}" onclick="cs.params=${x};renderCalc()">${fmt(x)}B</button>`).join('')}</div>
+            <input id="cParams" type="range" min="0.5" max="72" step="0.5" value="${cs.params}" oninput="cs.params=+this.value;renderCalc()">
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label>2 · Kuantizasyon (Hassasiyet)</label><b>${qObj.label} · ${qObj.note}</b></div>
+            <div class="chips">${QUANTS.map(q=>`<button class="${cs.quant===q.id?'sel':''}" onclick="cs.quant='${q.id}';renderCalc()">${q.label}</button>`).join('')}</div>
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label>3 · Bağlam Penceresi (Context)</label><b>${(cs.ctxK*1024).toLocaleString('tr-TR')} token (${cs.ctxK}K)</b></div>
+            <div class="chips">${[4,8,16,32,64,128].map(c=>`<button class="${cs.ctxK===c?'sel':''}" onclick="cs.ctxK=${c};renderCalc()">${c}K${c===4?' · Ollama':''}</button>`).join('')}</div>
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label for="cVram">4 · Ekran Kartın (VRAM)</label><b>${cs.cpuOnly?'GPU yok · Yalnız RAM':fmt(cs.vram)+' GB VRAM'}</b></div>
+            <div class="chips">${[4,6,8,12,16,24,32,64].map(v=>`<button class="${!cs.cpuOnly&&cs.vram===v?'sel':''}" onclick="cs.cpuOnly=false;cs.vram=${v};renderCalc()">${v} GB</button>`).join('')}<button class="${cs.cpuOnly?'sel':''}" onclick="cs.cpuOnly=true;renderCalc()">GPU yok</button></div>
+            ${cs.cpuOnly?'':`<input id="cVram" type="range" min="2" max="128" step="1" value="${cs.vram}" oninput="cs.vram=+this.value;renderCalc()">`}
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label for="cExtra">5 · Ekran, tarayıcı ve yazılım payı</label><b>${fmt(cs.extra)} GB</b></div>
+            <input id="cExtra" type="range" min="0" max="2.5" step="0.1" value="${cs.extra}" oninput="cs.extra=+this.value;renderCalc()">
+          </div>
+        </div>
+
+        <div class="resultBox">
+          <div class="label">Tahmini Bellek İhtiyacı</div>
+          <div class="resultNum">≈ ${fmt(totalGB)} GB</div>
+          <div class="resultSub">${cs.cpuOnly?'Sistem RAM’i üzerinde çalışacak':`Seçili kart: ${fmt(cap)} GB VRAM`}</div>
+          <div class="statusPill ${statusClass}">${statusText}</div>
+
+          <div class="stackBarWrap">
+            <div class="stackBar">
+              <span class="sb-w" style="width:${wPct}%"></span>
+              <span class="sb-kv" style="width:${kvPct}%"></span>
+              <span class="${(!cs.cpuOnly&&diff<0)?'sb-over':'sb-sys'}" style="width:${sPct}%"></span>
+            </div>
+            ${cs.cpuOnly?'':`<div class="capMark" style="left:${capPct}%" data-cap="${fmt(cap)} GB"></div>`}
+          </div>
+
+          <div class="legendRow">
+            <span><i style="background:var(--gold)"></i>Ağırlık ${fmt(weightGB)} GB</span>
+            <span><i style="background:var(--teal)"></i>KV cache ${fmt(kvGB)} GB</span>
+            <span><i style="background:#8d877a"></i>Sistem ${fmt(sysGB)} GB</span>
+          </div>
+
+          <div class="formulaBox">Ham ağırlık = <b>${fmt(cs.params)}B × ${fmt(qObj.bits)} bit ÷ 8 ≈ ${fmt(weightGB)} GB</b></div>
+
+          ${row('Ham model ağırlıkları', fmt(weightGB)+' GB')}
+          ${row('KV cache tahmini ('+cs.ctxK+'K bağlam)', fmt(kvGB)+' GB')}
+          ${row('Sistem & yazılım payı', fmt(sysGB)+' GB')}
+          ${row('Toplam tahmini ihtiyaç', fmt(totalGB)+' GB', true)}
+          ${cs.cpuOnly?'':row(diff>=0?'Kalan boş VRAM':'VRAM aşımı', (diff>=0?fmt(diff):'+'+fmt(-diff))+' GB')}
+
+          <div class="advice ${adviceClass}">${advice}</div>
+          <div class="copyRow">
+            <button class="btn" onclick="copyCalcLink(this)">Bu hesabı link olarak kopyala</button>
+            <button class="btn plain" onclick="closeCalc();pick(24)">VRAM kavramına git →</button>
+          </div>
+          <div class="fine">Kabaca fikir vermesi için tahmini hesaptır; gerçek donanım ölçümü değildir. GGUF ek verileri, GQA/MoE mimarisi ve işletim sistemine göre değişebilir.</div>
+        </div>
+      </div>`;
+  }else{
+    const totalUsed = Math.min(cs.tokWin, cs.tokSys + cs.tokIn);
+    const remain = Math.max(0, cs.tokWin - totalUsed);
+    const over = (cs.tokSys + cs.tokIn) > cs.tokWin;
+    const sampleChars = cs.sampleTxt.length;
+    const sampleWords = cs.sampleTxt.trim()?cs.sampleTxt.trim().split(/\s+/).length:0;
+    const estTok = sampleChars ? Math.max(1, Math.round(sampleChars / 3.2)) : 0;
+    const slots = 16;
+    const filledSlots = Math.round((totalUsed / cs.tokWin) * slots);
+
+    root.innerHTML=`
+      <div class="calcGrid">
+        <div>
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label>1 · Bağlam Penceresi (Context Window)</label><b>${cs.tokWin.toLocaleString('tr-TR')} token</b></div>
+            <div class="chips">${[4096,8192,32768,131072].map(w=>`<button class="${cs.tokWin===w?'sel':''}" onclick="cs.tokWin=${w};cs.tokIn=Math.min(cs.tokIn,${w});cs.tokSys=Math.min(cs.tokSys,${w});renderCalc()">${w.toLocaleString('tr-TR')}${w===4096?' · Ollama':w===32768?' · Qwen':''}</button>`).join('')}</div>
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label for="tSys">2 · Sistem talimatı + önceki özet</label><b>${cs.tokSys.toLocaleString('tr-TR')} token</b></div>
+            <input id="tSys" type="range" min="0" max="${Math.min(cs.tokWin, 8192)}" step="128" value="${cs.tokSys}" oninput="cs.tokSys=+this.value;renderCalc()">
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label for="tIn">3 · Yapıştırdığın metin / girdi</label><b>${cs.tokIn.toLocaleString('tr-TR')} token</b></div>
+            <input id="tIn" type="range" min="0" max="${cs.tokWin}" step="${cs.tokWin>=32768?1024:256}" value="${cs.tokIn}" oninput="cs.tokIn=+this.value;renderCalc()">
+          </div>
+
+          <div class="ctrlGroup">
+            <div class="ctrlHead"><label for="tSample">Kendi Türkçe metnini test et (isteğe bağlı)</label><b>≈ ${estTok.toLocaleString('tr-TR')} token</b></div>
+            <textarea id="tSample" class="txtArea" placeholder="Buraya Türkçe bir paragraf veya prompt yapıştır — tahmini token sayısını hesaplayıp yukarıdaki bütçeye aktarabilirsin…" oninput="cs.sampleTxt=this.value;updateSampleStats()">${cs.sampleTxt.replace(/</g,'&lt;')}</textarea>
+            <div class="miniStats" id="sampleStats">
+              <span>Karakter: <b>${sampleChars.toLocaleString('tr-TR')}</b></span>
+              <span>Kelime: <b>${sampleWords.toLocaleString('tr-TR')}</b></span>
+              <span>Tahmini token: <b>≈ ${estTok.toLocaleString('tr-TR')}</b></span>
+              ${estTok?`<button class="btn" style="padding:.32em .65em;font-size:.86em" onclick="cs.tokIn=Math.min(cs.tokWin,${estTok});renderCalc()">Girdiye aktar</button>`:''}
+            </div>
+            <div class="fine">Tokenizer modele göre değişir. Türkçe metinde kabaca 3 – 3,5 karakter ≈ 1 token (İngilizceden biraz daha fazla token tutar).</div>
+          </div>
+        </div>
+
+        <div class="resultBox">
+          <div class="label">Bağlam Penceresi Durumu</div>
+          <div class="resultNum">${remain.toLocaleString('tr-TR')}</div>
+          <div class="resultSub">Cevap için kalan en fazla token</div>
+          <div class="statusPill ${over?'over':remain<512?'warn':'ok'}">${over?'Bağlam taştı — ilk talimatlar düşer!':remain<512?'Cevap alanı çok dar':'Cevap için alan var'}</div>
+
+          <div class="meter">${Array.from({length:slots},(_,i)=>`<i class="${i>=filledSlots?'open':''}"></i>`).join('')}</div>
+          <div class="legendRow">
+            <span><i style="background:var(--gold)"></i>Dolu (Talimat + Girdi)</span>
+            <span><i style="background:var(--teal)"></i>Cevap için boş alan</span>
+          </div>
+
+          ${row('Pencere kapasitesi', cs.tokWin.toLocaleString('tr-TR')+' token')}
+          ${row('Sistem talimatı', cs.tokSys.toLocaleString('tr-TR')+' token')}
+          ${row('Girdi metni', cs.tokIn.toLocaleString('tr-TR')+' token')}
+          ${row('Cevap için kalan', remain.toLocaleString('tr-TR')+' token', true)}
+
+          <div class="advice ${over?'over':remain<512?'':'ok'}">${over?'Girdi + talimat toplamı pencereyi aşıyor. Model yazının başındaki kuralları göremez; pencereyi büyüt (ör. num_ctx) ya da metni böl.':cs.tokWin===4096?'Ollama, 24 GB VRAM altındaki kartlarda varsayılan olarak 4.096 token açar. Model 128K desteklese bile bu ayarı yükseltmezsen uzun metinlerde başı unutur.':'Talimatlar, belge parçaları ve sohbet geçmişi aynı masayı paylaşır. Cevap için her zaman yeterli boş alan bırak.'}</div>
+          <div class="copyRow">
+            <button class="btn plain" onclick="closeCalc();pick(16)">Bağlam penceresi kavramına git →</button>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+function updateSampleStats(){
+  const c=cs.sampleTxt.length;
+  const w=cs.sampleTxt.trim()?cs.sampleTxt.trim().split(/\s+/).length:0;
+  const t=c?Math.max(1,Math.round(c/3.2)):0;
+  const st=get('sampleStats');
+  if(st)st.innerHTML=`<span>Karakter: <b>${c.toLocaleString('tr-TR')}</b></span><span>Kelime: <b>${w.toLocaleString('tr-TR')}</b></span><span>Tahmini token: <b>≈ ${t.toLocaleString('tr-TR')}</b></span>${t?`<button class="btn" style="padding:.32em .65em;font-size:.86em" onclick="cs.tokIn=Math.min(cs.tokWin,${t});renderCalc()">Girdiye aktar</button>`:''}`;
+  const lbl=get('calcBody').querySelector('label[for="tSample"]')?.nextElementSibling;
+  if(lbl)lbl.textContent='≈ '+t.toLocaleString('tr-TR')+' token';
+}
+
+function clean(){document.body.classList.toggle('clean');document.activeElement.blur()}
+async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{get('no').textContent='F11'}}
+
+function jump(){
+  const raw=location.hash.slice(1);
+  if(raw.startsWith('hesaplayici')){
+    go(0,0,false);
+    const qi=raw.indexOf('?');
+    if(qi>=0){
+      const sp=new URLSearchParams(raw.slice(qi+1));
+      const p=parseFloat(sp.get('p')),c=parseInt(sp.get('c'),10),v=parseFloat(sp.get('v')),e=parseFloat(sp.get('e')),q=sp.get('q');
+      if(!isNaN(p)&&p>=0.5&&p<=72)cs.params=p;
+      if(q&&QUANTS.some(x=>x.id===q))cs.quant=q;
+      if([4,8,16,32,64,128].includes(c))cs.ctxK=c;
+      if(!isNaN(v)){if(v<=0)cs.cpuOnly=true;else{cs.cpuOnly=false;cs.vram=Math.min(128,Math.max(2,v))}}
+      if(!isNaN(e)&&e>=0&&e<=2.5)cs.extra=e;
+    }
+    openCalc(raw.includes('token')?'token':'vram',false);
+    return;
+  }
+  if(raw==='sozluk'||raw==='sozluk-tumu'){
+    go(0,0,false);
+    glossaryScope=raw==='sozluk-tumu'?'all':'lesson';
+    panel(true,false);
+    return;
+  }
+  let n=Number(raw);
+  pick(Number.isInteger(n)&&n>=0&&n<=50?n:0,false);
+}
+window.onhashchange=jump;
+
+document.addEventListener('keydown',e=>{
+  if(pop.open||calcPop.open||e.ctrlKey||e.altKey||e.metaKey)return;
+  const k=e.key.toLowerCase();
+  if(term>=25&&term<=26&&(k==='+'||k==='-'||k==='=')){load=Math.max(0,Math.min(1.5,load+(k==='-'?-.125:.125)));figure()}
+  else if(page===4&&(k==='+'||k==='-'||k==='=')){used=Math.max(0,Math.min(8192,used+(k==='-'?-512:512)));figure()}
+  else if(page===5&&['4','8','1'].includes(k)){bits=k==='1'?16:+k;figure()}
+  else if(page===2&&(k==='1'||k==='7')){size=k==='1'?1.5:7;part=2;figure()}
+  else if(k===' '&&e.target.tagName!=='BUTTON'){cycle()}
+  else if(k==='arrowright'||k==='pagedown')move(1);
+  else if(k==='arrowleft'||k==='pageup')move(-1);
+  else if(k==='arrowdown'||k==='arrowup'){pick(Math.max(0,Math.min(50,term+(k==='arrowdown'?1:-1))))}
+  else if(k==='home'){show=false;compare=0;go(0)}
+  else if(k==='end')go(13);
+  else if(k==='h')openCalc('vram');
+  else if(k==='s'||k==='/')panel(true);
+  else if(k==='i'||k==='ı')panel(false);
+  else if(k==='m')readNote();
+  else if(k==='f')full();
+  else if(k==='k')clean();
+  else if(k==='t'&&!page){show=!show;go(0)}
+  else if(k==='escape')document.body.classList.remove('clean');
+  else return;
+  e.preventDefault();
+});
+jump();
+</script></body></html>

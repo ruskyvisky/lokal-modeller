@@ -1,8 +1,9 @@
 # Lokal Modeller • Ruskyvisky
 
-**[Ders 1 · Lokal modeller](ders-01.html)** · [Ders notu](BASLA.md)
+**Canlı web sitesi:** **[ruskyvisky.github.io/lokal-modeller](https://ruskyvisky.github.io/lokal-modeller/)**  
+Doğrudan kısayollar: **[VRAM & Token Hesaplayıcı](https://ruskyvisky.github.io/lokal-modeller/#hesaplayici)** · **[Canlı Sözlük (50 + 72 kavram)](https://ruskyvisky.github.io/lokal-modeller/#sozluk)** · [Çevrimdışı tek dosya (Ders 1)](ders-01.html) · [Ders notu](BASLA.md)
 
-HTML dosyasını indirip tarayıcıda aç. Tek dosya çevrimdışı çalışır. Ok tuşlarıyla konu veya kavram değiştir. Sözlükte 50 kavramı adıyla arayabilirsin. Aşağıdaki 72 maddelik seri sözlüğünde uygulama derslerinden terimler de var.
+Tarayıcıdan doğrudan canlı siteyi açabilir ya da `ders-01.html` dosyasını indirip internet olmadan kullanabilirsin. Ok tuşlarıyla konu veya kavram değiştir; **H** ile VRAM/token hesaplayıcıyı, **S** ile 50 kavramlık Ders 1 sözlüğünü ve 72 maddelik seri sözlüğünü aç.
 
 **Hazırlık sürümü.** Aşağıdaki sıra önerilen ders akışıdır. Dosyalar konu bazlıdır, dosya numaraları önceki beş uygulamanın sırasını gösterir. Canlı model ve donanım denemeleri henüz doğrulanmadı. Veriler kurgusal.
 
