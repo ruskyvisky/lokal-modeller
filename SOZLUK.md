@@ -1,6 +1,6 @@
 # Lokal model sözlüğü
 
-[Ders 1 için 50 kavram](ders-01.html) · [Kullanım](BASLA.md) · Gruplar videolara değil, uygulama dosyalarına göre sıralı.
+[Ders 1 için 50 kavram](ders-01.html) · [Kullanım](BASLA.md) · [Ders 2 sayfası](ders-02.html) · İlk 72 madde uygulama dosyalarına göre, sonrakiler Ders 2’ye göre sıralı.
 
 ## [Uygulama 1](01.md)
 
@@ -157,3 +157,35 @@
 **71 · Endpoint** — Bir uygulamanın istek kabul ettiği adres. Yerel de uzak da olabilir.
 
 **72 · Model revizyonu** — Aynı adla yayımlanmış model dosyalarının belirli bir sürümü.
+
+## [Ders 2](ders-02.html)
+
+**73 · Inference engine** — Çıkarım motoru. Model dosyasını açıp hesabı yapan yazılım. Ollama'nın altındaki llama.cpp gibi.
+
+**74 · Chat template** — Sohbet şablonu. Mesajın başına ve sonuna konuşanı belirten işaretleri koyan kalıp.
+
+**75 · Sampling** — Örnekleme. Olasılık listesinden sıradaki token'ı seçme işi.
+
+**76 · Grounding** — Kaynağa dayandırma. Cevabı modelin aklına değil, önüne konan metne dayandırma.
+
+**77 · Prefill** — Okuma aşaması. Gönderilen metnin bütün tokenlarının ilk cevaptan önce işlenmesi.
+
+**78 · Decode** — Yazma aşaması. Cevabın token token üretilmesi.
+
+**79 · Memory bandwidth** — Bellek bant genişliği. Belleğin saniyede taşıyabildiği veri.
+
+**80 · Layer** — Katman. Her token'ın sırayla geçtiği hesap basamaklarından biri.
+
+**81 · Attention** — Dikkat. Bir token'ın önceki tokenlardan hangisine ne kadar bakacağını tartan mekanizma.
+
+**82 · Key / Value** — Anahtar / Değer. Her token için tutulan iki kayıt: neyle eşleşeceği ve taşıdığı bilgi.
+
+**83 · Prompt caching** — İstem önbelleği. Başı değişmeyen metnin KV cache'ini tekrar kullanma.
+
+**84 · Reasoning model** — Düşünen model. Cevaptan önce ara adımlarını yazmaya alıştırılmış model.
+
+**85 · Thinking token** — Düşünme token'ı. Modelin cevaptan önce kendine yazdığı notların tokenları. Context'ten yer kaplar.
+
+**86 · Multimodal** — Çok kipli. Metnin yanında resim gibi başka girdileri de işleyebilen model.
+
+**87 · Logprobs** — Log olasılıkları. API'nin aday tokenların olasılıklarını logaritma olarak döndüren seçeneği.

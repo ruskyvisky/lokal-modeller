@@ -1,24 +1,20 @@
 # Lokal Modeller • Ruskyvisky
 
 **Canlı web sitesi:** **[ruskyvisky.github.io/lokal-modeller](https://ruskyvisky.github.io/lokal-modeller/)**  
-Doğrudan kısayollar: **[VRAM & Token Hesaplayıcı](https://ruskyvisky.github.io/lokal-modeller/#hesaplayici)** · **[Canlı Sözlük (50 + 72 kavram)](https://ruskyvisky.github.io/lokal-modeller/#sozluk)** · [Çevrimdışı tek dosya (Ders 1)](ders-01.html) · [Ders notu](BASLA.md)
+Doğrudan kısayollar: **[VRAM & Token Hesaplayıcı](https://ruskyvisky.github.io/lokal-modeller/#hesaplayici)** · **[Canlı Sözlük (50 + 87 kavram)](https://ruskyvisky.github.io/lokal-modeller/#sozluk)** · [Çevrimdışı tek dosya (Ders 1)](ders-01.html) · [Ders notu](BASLA.md)
 
-Tarayıcıdan doğrudan canlı siteyi açabilir ya da `ders-01.html` dosyasını indirip internet olmadan kullanabilirsin. Ok tuşlarıyla konu veya kavram değiştir; **H** ile VRAM/token hesaplayıcıyı, **S** ile 50 kavramlık Ders 1 sözlüğünü ve 72 maddelik seri sözlüğünü aç.
+Tarayıcıdan doğrudan canlı siteyi açabilir ya da `ders-01.html` dosyasını indirip internet olmadan kullanabilirsin. Ders 2 sayfası `ders-02.html`, görselleri `assets` klasöründen alır. Ok tuşlarıyla konu veya kavram değiştir; **H** ile VRAM/token hesaplayıcıyı, **S** ile 50 kavramlık Ders 1 sözlüğünü ve 87 maddelik seri sözlüğünü aç.
 
-**Hazırlık sürümü.** Aşağıdaki sıra önerilen ders akışıdır. Dosyalar konu bazlıdır, dosya numaraları önceki beş uygulamanın sırasını gösterir. Canlı model ve donanım denemeleri henüz doğrulanmadı. Veriler kurgusal.
+**Hazırlık sürümü.** Seri 6 ders. 3–6 planlanan dersler, konuları değişebilir. Uygulama dosyalarının numaraları ders numarası değildir. Ders 2’deki “Bizim ölçümümüz” kutuları gerçek denemelerdir (Ollama 0.40.19, qwen3.5:4b, RX 580 8 GB). Uygulama dosyalarındaki örnek veriler kurgusaldır.
 
-| Bölüm | Konu | İlgili materyal |
+| Ders | Konu | İlgili materyal |
 |---|---|---|
-| 1 | Lokal modeller, gelecek ve temel kavramlar | [Etkileşimli ders](ders-01.html) · [Kullanım](BASLA.md) |
-| 2 | Kendi cihazında ilk yanıt | [Ollama](01.md) |
-| 3 | Model ve bellek seçimi | [İki aday](02.md) |
-| 4 | Colab ve Kaggle | [Ortak defter](ilk-model/ilk-model.ipynb) |
-| 5 | Runpod ile GPU kiralama | [Platform rehberi](ilk-model/README.md) |
-| 6 | Belgelerle çalışma | [RAG](03.md) |
-| 7 | Modelin araç kullanması | [Hesap örneği](04.md) |
-| 8 | Modal ile uzaktan çalıştırma | [Fonksiyon](ilk-model/modal_ornek.py) |
-| 9 | Ne zaman eğitim gerekir? | Ayrıntılı uygulama henüz hazırlanmadı |
-| 10 | İlk ve son sistemi karşılaştırma | [Kontrol](05.md) |
+| 1 | Temel kavramlar ve model adını okuma | [Etkileşimli ders](ders-01.html) · [Kullanım](BASLA.md) |
+| 2 | Kurulum ve Enter’dan cevaba: token, sampling, prefill, decode, context, KV cache | [Etkileşimli ders](ders-02.html) · [Deney kodları](deneyler/README.md) · [Ollama](01.md) |
+| 3 | Aynı modelin dosyaları arasındaki fark | [İki aday](02.md) |
+| 4 | Bağlam, bellek ve hız, uzak bilgisayarlar | [Ortak defter](ilk-model/ilk-model.ipynb) · [Platform rehberi](ilk-model/README.md) · [Modal](ilk-model/modal_ornek.py) |
+| 5 | Belge okutma ve araç kullanma | [RAG](03.md) · [Hesap örneği](04.md) |
+| 6 | İnce ayar ne zaman gerekir? | [Karşılaştırma](05.md) |
 
 [Sözlük](SOZLUK.md) · [Atölye belgeleri](belgeler.txt) · [Cevap anahtarı](kontrol.md) · [Donanım tablosu](donanim.md) · [Python örneği](atolye.py)
 

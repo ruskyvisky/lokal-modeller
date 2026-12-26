@@ -4,7 +4,7 @@
 
 Canlı site tarayıcıda doğrudan açılır. Çevrimdışı kullanmak istersen `ders-01.html` dosyasını indirip açabilirsin (kaynak bağlantıları için internet gerekir).
 
-**Hesaplayıcı (`H`)** üzerinden kendi ekran kartının VRAM'ine göre model ağırlığı, KV cache ve token bütçesi hesabı yapabilirsin. **Sözlük (`S`)** üzerinden hem Ders 1'deki 50 kavramı (tıklayınca ilgili ekrana gider) hem de serinin 72 kavramını ara. **Metin (`M`)** düğmesi o ekrandaki anlatımı gösterir.
+**Hesaplayıcı (`H`)** üzerinden kendi ekran kartının VRAM'ine göre model ağırlığı, KV cache ve token bütçesi hesabı yapabilirsin. **Sözlük (`S`)** üzerinden hem Ders 1'deki 50 kavramı (tıklayınca ilgili ekrana gider) hem de serinin 87 kavramını ara. **Metin (`M`)** düğmesi o ekrandaki anlatımı gösterir.
 
 ## Üç kısa deneme
 
